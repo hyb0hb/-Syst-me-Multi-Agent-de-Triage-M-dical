@@ -105,11 +105,11 @@
 
 \begin{tcolorbox}[colback=lavande, colframe=lilas, arc=4pt, boxrule=1pt, width=\linewidth]
 \textbf{\large\color{aubergine} Projet Académique --- Intelligence Artificielle Appliquée}\\[0.2cm]
-{\small Un programme IA qui analyse deux sources de données médicales (images de radiographies
-et tableau de données patient) et décide automatiquement si un patient aux urgences doit être
-traité en priorité. Trois algorithmes coopèrent : un réseau de neurones pour les images,
-une forêt aléatoire pour les données tabulaires, et une régression logistique pour combiner
-les deux décisions.}
+{\small Système multi-agent de triage hospitalier automatisé combinant vision par ordinateur
+(\textbf{CNN MobileNetV2} avec Transfer Learning sur radiographies thoraciques),
+analyse du risque clinique tabulaire (\textbf{Random Forest} régularisé, 700 estimateurs)
+et consensus décisionnel (\textbf{Régression Logistique} Out-Of-Fold).
+Pipeline complet exposé via une \textbf{API REST FastAPI}, validé par 23 tests unitaires automatisés.}
 \end{tcolorbox}
 
 \vspace{0.8cm}
@@ -602,14 +602,190 @@ alertes supplémentaires. Le ratio est d'environ \textbf{4 fausses alarmes pour 
 \end{itemize}
 
 % =====================================================================
-\section{Agent 3 --- Décision de consensus}
+\section{Agent 3 --- Superviseur de triage et consensus}
 
-\aCompleter{>>> A COMPLETER par le responsable de l'Agent 3}{Reprendre la même structure : (1) rôle (combiner $P_{\text{img}}$ et $P_{\text{clin}}$ par régression logistique), (2) comment les paires d'entraînement synthétiques ont été générées (4 quadrants $\times$ 2\,000), (3) la formule exacte apprise $z = 2{,}75\,P_{\text{img}} + 3{,}51\,P_{\text{clin}} - 2{,}91$, (4) les paliers de décision (Non urgent / À surveiller / Urgent), (5) résultats sur le benchmark synthétique (ROC-AUC 0,877, rappel urgents 91,5\%, exactitude 84,6\%), (6) pourquoi c'est approprié, (7) limites (données non appariées, évaluation synthétique non transposable à une vraie population).}
+\subsection{Rôle dans l'architecture et problématique}
 
-% Repères vérifiés dans le dépôt (agent_decision/metrics.json et README) :
-% z = 2,75 P_img + 3,51 P_clin - 2,91 ; entraîné sur paires synthétiques (2 000 par quadrant,
-% 4 quadrants) ; évaluation sur 4 000 paires (1 000/quadrant, 75% positifs) :
-% ROC-AUC 0,877 ; PR-AUC 0,955 ; rappel cas urgents 91,5% ; exactitude 84,6%.
+L'Agent 3 joue le rôle d'\textbf{arbitre final} (\emph{late stacking}). Il ne voit ni les pixels de
+la radiographie, ni les 10 colonnes du dossier patient : il reçoit uniquement deux probabilités,
+$P_{\text{img}}$ ($P(\text{pneumonie})$ de l'Agent 1) et $P_{\text{clin}}$ ($P(\text{AVC})$ de
+l'Agent 2), et produit le score global $P_{\text{final}}$ ainsi que le palier de triage
+(\textbf{URGENT}, \textbf{À SURVEILLER} ou \textbf{NON URGENT}).
+
+Quatre difficultés informatiques se posent :
+\begin{enumerate}
+  \item \textbf{Cohortes sans patient commun (\texttt{cross\_patient\_paired = false}) :} les radios
+  pédiatriques (enfants) et les dossiers cliniques (adultes) proviennent de deux bases Kaggle
+  indépendantes. Il est donc impossible de faire une fusion multimodale sur de vrais patients communs ;
+  l'association des paires est synthétique.
+  \item \textbf{Déséquilibre de prévalence entre les deux sources :} dans les données de test, la
+  pneumonie représente $62{,}5\,\%$ des images (390/624), alors que l'AVC ne représente que
+  $4{,}89\,\%$ des dossiers (50/1\,022). Un apprentissage naïf écraserait le signal de l'Agent 2.
+  \item \textbf{Asymétrie de seuils entre agents :} l'Agent 3 déclenche \texttt{URGENT} à partir de
+  $0{,}70$, alors que le seuil optimal Out-Of-Fold de l'Agent 2 est de $0{,}65$.
+  \item \textbf{Risque de dilution d'une urgence isolée :} si un seul agent détecte un risque élevé
+  (par ex. $0{,}70$) pendant que l'autre vaut $0{,}05$, une combinaison linéaire seule donne un score
+  inférieur à $0{,}50$ et provoquerait un sous-triage.
+\end{enumerate}
+
+\subsection{Protocole d'entraînement sans fuite (OOF et quadrants équilibrés)}
+
+Pour entraîner l'Agent 3 sans aucune fuite des jeux de test des Agents 1 et 2, nous appliquons le
+protocole de \texttt{agent\_decision/train\_decision.py} :
+
+\begin{itemize}
+  \item \textbf{Cible par logique \texttt{OR} et 4 quadrants :} une paire synthétique est étiquetée
+  urgente ($y = 1$) si au moins l'un des deux cas sources est pathologique : \texttt{Q00} ($0,0 \to 0$),
+  \texttt{Q10} ($1,0 \to 1$), \texttt{Q01} ($0,1 \to 1$) et \texttt{Q11} ($1,1 \to 1$).
+  \item \textbf{Entraînement sur 8\,000 paires (2\,000 par quadrant) :} l'Agent 2 génère ses
+  probabilités par \textbf{validation croisée 5-Fold Out-Of-Fold (OOF)} sur les 4\,088 patients
+  d'entraînement, croisées avec une moitié stratifiée disjointe des radios de test (\textbf{Split A},
+  312 clichés).
+  \item \textbf{Évaluation sur 4\,000 paires disjointes (1\,000 par quadrant) :} on croise les
+  prédictions de l'Agent 2 sur ses 1\,022 patients de test avec l'autre moitié des radios
+  (\textbf{Split B}, 312 clichés jamais vus à l'entraînement). Par construction (3 quadrants urgents
+  sur 4), le jeu d'évaluation contient $75\,\%$ de paires urgentes (3\,000 urgents pour 1\,000 non
+  urgents).
+\end{itemize}
+
+\subsection{Modèle de consensus, alignement et règle de précaution SAU}
+
+\paragraph{1. Régression logistique L2 :}
+Le méta-modèle est une régression logistique (\texttt{LogisticRegression}, pénalité $L_2$ avec $C = 1{,}0$,
+\texttt{class\_weight='balanced'}). Elle apprend la combinaison linéaire suivante :
+\begin{equation}
+  z = 2{,}7488 \times P_{\text{img}} + 3{,}5082 \times P_{\text{clin}} - 2{,}9053,
+  \qquad P_{\text{consensus}} = \sigma(z) = \frac{1}{1 + e^{-z}}
+\end{equation}
+(affichée arrondie dans l'API et \texttt{metrics.json} : $z = 2{,}75\,P_{\text{img}} + 3{,}51\,P_{\text{clin}} - 2{,}91$).
+Les deux coefficients sont positifs et équilibrés (rapport clinique/image $= 1{,}28$) : un gain de $+0{,}1$
+sur $P_{\text{img}}$ multiplie les cotes (\emph{odds}) par $1{,}32$, contre $1{,}42$ pour $P_{\text{clin}}$.
+
+\paragraph{2. Alignement clinique et règle du maximum déployée :}
+En production (\texttt{backend/services/triage\_service.py} et \texttt{demo.py}), le seuil OOF de
+l'Agent 2 ($0{,}65$) est d'abord aligné sur le palier urgent ($0{,}70$) via la fonction
+\texttt{align\_clinical\_risk} (section~\ref{sec:agent2-solution}), puis la règle de précaution SAU
+retient le maximum des trois signaux :
+\begin{equation}
+  P_{\text{final}} = \max\Big(P_{\text{consensus}},\ P_{\text{img}},\ \text{align}(P_{\text{clin}})\Big)
+\end{equation}
+Le niveau final est ensuite assigné selon trois paliers : \textbf{URGENT} ($P_{\text{final}} \ge 0{,}70$),
+\textbf{À SURVEILLER} ($0{,}40 \le P_{\text{final}} < 0{,}70$) et \textbf{NON URGENT} ($P_{\text{final}} < 0{,}40$).
+
+\begin{table}[htbp]
+\centering\small\arrayrulecolor{violet}
+\begin{tabular}{lccccc}
+\toprule
+\rowcolor{lavande}\textbf{Scénario pivot} & \textbf{$P_{\text{img}} / P_{\text{clin}}$} & \textbf{$P_{\text{consensus}}$} & \textbf{$\text{align}(P_{\text{clin}})$} & \textbf{$P_{\text{final}}$} & \textbf{Décision} \\
+\midrule
+Patient sain (Q00) & 0,05 / 0,05 & 7,0\,\% & 5,0\,\% & \textbf{7,0\,\%} & NON URGENT \\
+Pneumonie isolée (Q10) & 0,70 / 0,05 & 30,9\,\% & 5,0\,\% & \textbf{70,0\,\%} & URGENT \\
+AVC au seuil OOF seul (Q01) & 0,05 / 0,65 & 38,0\,\% & 70,0\,\% & \textbf{70,0\,\%} & URGENT \\
+AVC seul à 0,70 (Q01) & 0,05 / 0,70 & 42,3\,\% & 74,3\,\% & \textbf{74,3\,\%} & URGENT \\
+Atteinte mixte (Q11) & 0,70 / 0,70 & 81,4\,\% & 74,3\,\% & \textbf{81,4\,\%} & URGENT \\
+\bottomrule
+\end{tabular}
+\caption{Comportement de l'Agent 3 sur les 4 quadrants pivots : sans la règle du maximum et
+l'alignement, une pathologie isolée (30,9\,\% ou 38,0\,\%) resterait sous le seuil de 50\,\%.}
+\label{tab:agent3-pivots}
+\end{table}
+
+\subsection{Résultats sur le benchmark synthétique (4\,000 paires)}
+
+Les figures~\ref{fig:agent3-cm} et~\ref{fig:agent3-comp} ainsi que le tableau~\ref{tab:agent3-perf}
+comparent le \textbf{consensus seul} (seuil 0,50) et la \textbf{règle finale déployée} ($P_{\text{final}} \ge 0{,}70$).
+
+\begin{table}[htbp]
+\centering\small\arrayrulecolor{violet}
+\begin{tabular}{lccc}
+\toprule
+\rowcolor{lavande}\textbf{Métrique (N = 4\,000 paires)} & \textbf{Consensus seul (0,50)} & \textbf{Règle déployée (0,70)} & \textbf{Variation} \\
+\midrule
+ROC-AUC (indépendant du seuil) & 0,8455 & \textbf{0,8768} & +0,0313 \\
+PR-AUC (hasard de référence : 0,75) & 0,9361 & \textbf{0,9555} & +0,0194 \\
+Exactitude (Accuracy) & 70,58\,\% & \textbf{84,63\,\%} & +14,05 pts \\
+Rappel cas urgents (Sensibilité) & 67,60\,\% & \textbf{91,47\,\%} & +23,87 pts \\
+Spécificité (cas non urgents) & \textbf{79,50\,\%} & 64,10\,\% & $-$15,40 pts \\
+Précision urgent (VPP) & \textbf{90,82\,\%} & 88,43\,\% & $-$2,39 pts \\
+Score $F_1$ urgent & 77,51\,\% & \textbf{89,92\,\%} & +12,41 pts \\
+Balanced accuracy & 73,55\,\% & \textbf{77,78\,\%} & +4,23 pts \\
+Urgents manqués (FN) / Fausses alertes (FP) & 972 / 205 & \textbf{256 / 359} & $-$716 FN / +154 FP \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison entre la régression logistique brute (seuil 0,50) et la règle finale déployée
+($P_{\text{final}} \ge 0{,}70$) sur les 4\,000 paires synthétiques disjointes.}
+\label{tab:agent3-perf}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[cell/.style={minimum width=3.9cm, minimum height=1.5cm, align=center, draw=white, line width=2pt, font=\small}]
+  \node[cell, fill=green!22] (a) at (0,0) {\textbf{\Large 641}\\Vrais Négatifs (VN)\\\small Spécificité = 64,1\,\%};
+  \node[cell, fill=orange!30] (b) at (3.9,0) {\textbf{\Large 359}\\Faux Positifs (FP)\\\small Sur-triage};
+  \node[cell, fill=red!25] (c) at (0,-1.5) {\textbf{\Large 256}\\Faux Négatifs (FN)\\\small (dont 151 À surveiller)};
+  \node[cell, fill=violet, text=white] (d) at (3.9,-1.5) {\textbf{\Large 2\,744}\\Vrais Positifs (TP)\\\small Rappel = 91,5\,\%};
+  \node[font=\small\bfseries, color=aubergine] at (0,1.2) {Prédit $< 0{,}70$};
+  \node[font=\small\bfseries, color=aubergine] at (3.9,1.2) {Prédit URGENT ($\ge 0{,}70$)};
+  \node[font=\small\bfseries, color=aubergine, anchor=east] at (-2.05,0) {Réel Non urgent ($N=1\,000$)};
+  \node[font=\small\bfseries, color=aubergine, anchor=east] at (-2.05,-1.5) {Réel Urgent ($N=3\,000$)};
+\end{tikzpicture}
+\caption{Matrice de confusion de la règle finale déployée ($P_{\text{final}} \ge 0{,}70$) sur 4\,000 paires.
+Sur les 256 urgents sous $0{,}70$, 151 sont tout de même interceptés au palier À SURVEILLER ($[0{,}40 ; 0{,}70[$),
+et seuls 105 (3,5\,\%) tombent en NON URGENT.}
+\label{fig:agent3-cm}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=15pt, width=0.92\linewidth, height=6.0cm,
+  symbolic x coords={acc, rec, spec, f1},
+  xticklabels={Accuracy, Rappel urgent, Spécificité, Score F1}, xtick=data,
+  ymin=0, ymax=105, enlarge x limits=0.22,
+  nodes near coords, nodes near coords style={font=\scriptsize},
+  axis line style={aubergine}, tick label style={font=\small}, ylabel={Pourcentage (\%)},
+  label style={font=\small}, ymajorgrids, grid style={lilas!35},
+  legend style={at={(0.5,-0.17)}, anchor=north, legend columns=-1, font=\small, draw=none}]
+  \addplot[fill=lilas, draw=violet!70] coordinates {(acc,70.6) (rec,67.6) (spec,79.5) (f1,77.5)};
+  \addplot[fill=aubergine, draw=aubergine] coordinates {(acc,84.6) (rec,91.5) (spec,64.1) (f1,89.9)};
+  \legend{Consensus seul (0,50), Règle finale déployée (0,70)}
+\end{axis}
+\end{tikzpicture}
+\caption{Apport de la règle finale déployée par rapport au score de consensus seul : le rappel
+progresse de 23,9 points et l'accuracy dépasse nettement le baseline naïf \og tout urgent \fg{} (75,0\,\%).}
+\label{fig:agent3-comp}
+\end{figure}
+
+\begin{aretenir}
+\begin{itemize}
+  \item Par rapport au baseline naïf \og tout urgent \fg{} (accuracy $75{,}0\,\%$, $F_1 = 85{,}7\,\%$,
+  spécificité $0\,\%$), la règle déployée obtient \textbf{84,6\,\% d'accuracy}, \textbf{89,9\,\% de $F_1$}
+  et conserve \textbf{64,1\,\% de spécificité}.
+  \item Le gain provient de la combinaison : la régression logistique cumule les signaux modérés,
+  tandis que l'alignement $0{,}65 \to 0{,}70$ et le $\max$ empêchent tout sous-triage d'une urgence isolée.
+  \item L'architecture est vérifiée par les tests unitaires (\texttt{tests/test\_system.py}, 23/23 tests
+  passants : équilibre des poids, 4 quadrants, monotonie et parité Backend/CLI).
+\end{itemize}
+\end{aretenir}
+
+\subsection{Limites spécifiques à l'Agent 3}
+
+\begin{itemize}
+  \item \textbf{Évaluation sur paires synthétiques non appariées :} les 4\,000 paires recombinent 312
+  radios (Split B) et 1\,022 dossiers (dont 50 AVC) avec $75\,\%$ d'urgents par construction. Ces
+  scores mesurent la cohérence de la fusion selon la règle OR, pas une performance médicale réelle.
+  \item \textbf{Transmission des faux positifs via le $\max$ :} les 359 fausses alertes proviennent
+  principalement des faux positifs de l'Agent 1 (rappel NORMAL de $65{,}0\,\%$) et de l'Agent 2
+  (spécificité de $89{,}9\,\%$) que l'opérateur $\max$ propage directement en \texttt{URGENT}.
+  \item \textbf{Hétérogénéité et non-calibration :} $P_{\text{img}}$ et $P_{\text{clin}}$ ne sont pas
+  calibrées sur une échelle probabiliste commune, et l'opérateur $\max$ produit un score de triage
+  plutôt qu'une probabilité calibrée (le Brier score de $0{,}1256$ sur $P_{\text{final}}$ est donc à
+  lire avec recul ; celui du consensus brut vaut $0{,}1637$).
+  \item \textbf{Effet de la prévalence :} si la prévalence réelle d'urgences tombait à $10\,\%$ (au lieu
+  de $75\,\%$), la valeur prédictive positive chuterait de $88{,}4\,\%$ à environ $22{,}1\,\%$ selon la
+  formule de Bayes.
+\end{itemize}
 
 % =====================================================================
 \section{Conclusion}
@@ -626,10 +802,12 @@ alertes supplémentaires. Le ratio est d'environ \textbf{4 fausses alarmes pour 
   il intercepte \textbf{62,0\,\% des AVC} (31/50) contre seulement 36 à 40\,\% avec le seuil
   standard. La précision (24,0\,\%) est contrainte par la faible prévalence (4,9\,\%).
 
-  \item \textbf{Agent 3 (Régression Logistique) :} % A VERIFIER par le responsable de l'Agent 3
-  Il garantit qu'une alerte vitale sur l'une des filières n'est jamais ignorée. Ses métriques sur
-  le benchmark synthétique (ROC-AUC 0,877, rappel urgents 91,5\,\%) montrent la robustesse
-  de la règle de fusion.
+  \item \textbf{Agent 3 (Régression Logistique L2 + Règle SAU) :}
+  Entraîné par \emph{late stacking} 5-Fold OOF sans fuite sur 8\,000 paires équilibrées et aligné
+  sur le seuil 0,65 de l'Agent 2, il garantit qu'une alerte vitale sur l'une des filières n'est
+  jamais ignorée. Sur le benchmark synthétique de 4\,000 paires disjointes, il obtient un
+  \textbf{ROC-AUC de 0,877}, une \textbf{PR-AUC de 0,955}, un \textbf{rappel urgent de 91,5\,\%} et
+  une \textbf{exactitude de 84,6\,\%}.
 \end{itemize}
 
 \subsection{Les leçons informatiques de ce projet}
