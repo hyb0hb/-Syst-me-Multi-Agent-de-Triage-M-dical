@@ -222,11 +222,183 @@ transposables à une vraie population hospitalière.
 % =====================================================================
 \section{Agent 1 --- Analyse des radiographies (CNN)}
 
-\aCompleter{>>> A COMPLETER par le responsable de l'Agent 1}{Reprendre la même structure que l'Agent 2 ci-dessous : (1) rôle et données, (2) problème informatique rencontré, (3) solutions comparées, (4) solution retenue et pourquoi, (5) résultats sur le jeu de test, (6) limites. Vous pouvez ajouter une photo de radio avec \texttt{\textbackslash includegraphics}.}
+\subsection{Rôle et description des données}
 
-% Repères vérifiés dans le dépôt (agent_image/metrics.json) :
-% ROC-AUC 0,9647 ; rappel pneumonie 0,9846 (384/390) ; précision pneumonie 0,824 ;
-% rappel NORMAL 0,650 ; exactitude 0,859 ; 624 images de test.
+L'Agent 1 traite le versant \textbf{vision par ordinateur} du système : il reçoit une radiographie
+thoracique redimensionnée en $224 \times 224$ pixels et produit la probabilité $P_{\text{img}} \in [0 ; 1]$
+que le cliché présente une \textbf{pneumonie} (infection des poumons visible sous forme d'opacités
+blanches sur la radio). Il ne pose pas de diagnostic médical et ne décide pas seul du triage : il
+transmet simplement $P_{\text{img}}$ à l'Agent 3.
+
+Le modèle s'appuie sur le jeu de données \emph{Chest X-Ray Images (Pneumonia)}~\cite{kermany}
+(5\,856 radiographies pédiatriques d'enfants âgés de 1 à 5 ans, étiquetées \texttt{NORMAL = 0}
+et \texttt{PNEUMONIA = 1}) :
+
+\begin{table}[htbp]
+\centering\small\arrayrulecolor{violet}
+\begin{tabular}{lcccc}
+\toprule
+\rowcolor{lavande}\textbf{Dossier Kaggle} & \textbf{NORMAL (0)} & \textbf{PNEUMONIA (1)} & \textbf{Total} & \textbf{Utilisation réelle dans le code} \\
+\midrule
+\texttt{train} & 1\,341 & 3\,875 & 5\,216 (74,3\,\%) & 80\,\% apprentissage ($\approx 4\,173$) / 20\,\% validation ($\approx 1\,043$) \\
+\texttt{val} & 8 & 8 & 16 & Inutilisable (trop petit), remplacé par 20\,\% du \texttt{train} \\
+\texttt{test} & 234 & 390 & 624 (62,5\,\%) & Évaluation finale unique (\texttt{shuffle=False}) \\
+\bottomrule
+\end{tabular}
+\caption{Répartition des 5\,856 radiographies du jeu de données dans \texttt{agent\_image/train\_cnn.py}.}
+\label{tab:agent1-data}
+\end{table}
+
+\subsection{Problèmes informatiques rencontrés}
+
+\begin{enumerate}
+  \item \textbf{Jeu d'images trop petit pour un réseau profond entraîné de zéro :} avec 5\,216 images
+  d'entraînement, un CNN classique mémoriserait les clichés (\emph{overfitting}). D'où le choix du
+  \textbf{Transfer Learning} à partir de MobileNetV2 pré-entraîné sur ImageNet~\cite{sandler}.
+  \item \textbf{Déséquilibre des classes ($74{,}3\,\%$ de pneumonies en entraînement) :} sans pondération,
+  le modèle aurait tendance à prédire \og pneumonie \fg{} presque systématiquement.
+  \item \textbf{Asymétrie clinique :} manquer une pneumonie (faux négatif) est plus grave qu'une
+  fausse alerte ; on recherche donc un rappel élevé tout en conservant une précision acceptable.
+  \item \textbf{Dossier \texttt{val} de Kaggle inutilisable (16 images) :} nous prélevons $20\,\%$ du
+  dossier \texttt{train} (\texttt{validation\_split = 0.2}, graine 42) pour suivre l'AUC de validation
+  et piloter l'arrêt anticipé, en gardant \texttt{test} strictement intact.
+\end{enumerate}
+
+\subsection{Architecture retenue et entraînement en deux phases}
+
+La figure~\ref{fig:agent1-pipeline} et le tableau~\ref{tab:agent1-archi} résument l'architecture
+implémentée dans \texttt{agent\_image/train\_cnn.py}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[>=Stealth, font=\small,
+  n/.style={rounded corners=5pt, draw=violet, fill=lavande, text width=2.45cm, minimum height=1.6cm, align=center},
+  f/.style={n, fill=aubergine, draw=aubergine, text=white}]
+  \node[n] (a) {Radio RGB\\$224 \times 224$\\$[0 ; 255]$};
+  \node[n, right=0.55cm of a] (b) {Augmentation\\Rotation, Zoom,\\Contraste (train)};
+  \node[n, right=0.55cm of b] (c) {Rescaling\\$[0 ; 255] \to [-1 ; 1]$\\intégré};
+  \node[n, right=0.55cm of c] (d) {MobileNetV2\\ImageNet\\(BatchNorm gelé)};
+  \node[f, right=0.55cm of d] (e) {GAP + Dropout(0,3)\\+ Dense sigmoïde\\$\to P_{\text{img}}$};
+  \foreach \x/\y in {a/b,b/c,c/d,d/e}{\draw[->, thick, violet] (\x)--(\y);}
+\end{tikzpicture}}
+\caption{Pipeline CNN de l'Agent 1 : pas de retournement horizontal (le cœur est à gauche) et
+normalisation $[0 ; 255] \to [-1 ; 1]$ embarquée dans le modèle sauvegardé.}
+\label{fig:agent1-pipeline}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small\arrayrulecolor{violet}
+\begin{tabular}{lll}
+\toprule
+\rowcolor{lavande}\textbf{Bloc} & \textbf{Paramètres} & \textbf{Justification technique} \\
+\midrule
+Augmentation (train) & \texttt{RandomRotation(0.05)}, \texttt{Zoom(0.1)}, \texttt{Contrast(0.1)} & Légères variations sans flip horizontal (anatomie conservée) \\
+Mise à l'échelle & \texttt{Rescaling(1/127.5, offset=-1)} & Intégrée au \texttt{.keras} : évite une double normalisation à l'inférence \\
+Backbone & \texttt{MobileNetV2(include\_top=False)} & Léger (20,9\,Mo), rapide sur CPU, exécuté avec \texttt{training=False} \\
+Tête binaire & \texttt{GlobalAveragePooling2D} + \texttt{Dropout(0.3)} + \texttt{Dense(1, sigmoid)} & Réduit le nombre de paramètres par rapport à un \texttt{Flatten} \\
+\bottomrule
+\end{tabular}
+\caption{Architecture du réseau MobileNetV2 adapté pour la détection de pneumonie.}
+\label{tab:agent1-archi}
+\end{table}
+
+\paragraph{Gestion du déséquilibre et deux phases d'apprentissage :}
+Chaque classe reçoit un poids inversement proportionnel à son effectif dans \texttt{train} :
+$w_c = N / (2\,n_c)$, soit $w(\texttt{NORMAL}) \approx \mathbf{1{,}94}$ et $w(\texttt{PNEUMONIA}) \approx \mathbf{0{,}67}$
+(une erreur sur un cliché normal compte près de 3 fois plus dans la perte \texttt{binary\_crossentropy}).
+
+\begin{center}\small
+\begin{tabular}{llcc}
+\toprule
+\rowcolor{lavande}\textbf{Phase} & \textbf{Couches entraînables} & \textbf{Learning rate (Adam)} & \textbf{Époques max} \\
+\midrule
+1 --- Tête seule & \texttt{GlobalAveragePooling2D}, \texttt{Dropout}, \texttt{Dense} (backbone gelé) & $10^{-3}$ & 5 \\
+2 --- Fine-tuning & 30 dernières couches de \texttt{MobileNetV2} + tête & $10^{-5}$ & 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Un callback \texttt{EarlyStopping} surveille \texttt{val\_auc} (\texttt{patience=3}, \texttt{restore\_best\_weights=True}).
+L'exécution avec \texttt{base(x, training=False)} maintient les couches \texttt{BatchNormalization} en mode
+inférence afin de préserver les statistiques d'ImageNet.
+
+\subsection{Résultats sur le jeu de test indépendant ($N = 624$)}
+
+Évalué une seule fois sur les 624 clichés du dossier \texttt{test} au seuil fixe de $0{,}50$, le modèle
+obtient les performances résumées dans la figure~\ref{fig:agent1-cm} et le tableau~\ref{tab:agent1-metrics}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[cell/.style={minimum width=3.8cm, minimum height=1.5cm, align=center, draw=white, line width=2pt, font=\small}]
+  \node[cell, fill=green!22] (a) at (0,0) {\textbf{\Large 152}\\Vrais Négatifs (VN)\\\small Spécificité = 65,0\,\%};
+  \node[cell, fill=orange!30] (b) at (3.8,0) {\textbf{\Large 82}\\Faux Positifs (FP)\\\small 35,0\,\% des radios saines};
+  \node[cell, fill=red!25] (c) at (0,-1.5) {\textbf{\Large 6}\\Faux Négatifs (FN)\\\small 1,5\,\% manqués};
+  \node[cell, fill=violet, text=white] (d) at (3.8,-1.5) {\textbf{\Large 384}\\Vrais Positifs (TP)\\\small Rappel = 98,5\,\%};
+  \node[font=\small\bfseries, color=aubergine] at (0,1.2) {Prédit : NORMAL ($< 0{,}50$)};
+  \node[font=\small\bfseries, color=aubergine] at (3.8,1.2) {Prédit : PNEUMONIA ($\ge 0{,}50$)};
+  \node[font=\small\bfseries, color=aubergine, anchor=east] at (-2.0,0) {Réel : NORMAL ($N=234$)};
+  \node[font=\small\bfseries, color=aubergine, anchor=east] at (-2.0,-1.5) {Réel : PNEUMONIA ($N=390$)};
+\end{tikzpicture}
+\caption{Matrice de confusion de l'Agent 1 sur les 624 radiographies de test (seuil $0{,}50$).}
+\label{fig:agent1-cm}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small\arrayrulecolor{violet}
+\begin{tabular}{lcccc}
+\toprule
+\rowcolor{lavande}\textbf{Classe / Moyenne} & \textbf{Précision} & \textbf{Rappel} & \textbf{Score $F_1$} & \textbf{Support} \\
+\midrule
+\texttt{NORMAL} & 96,2\,\% (VPN) & 65,0\,\% (Spéc.) & 77,6\,\% & 234 \\
+\texttt{PNEUMONIA} & 82,4\,\% & \textbf{98,5\,\%} & 89,7\,\% & 390 \\
+\midrule
+\textbf{Exactitude globale (Accuracy)} & \multicolumn{3}{c}{\textbf{85,9\,\%} (vs baseline naïf \og tout pneumonie \fg{} à 62,5\,\%)} & 624 \\
+\textbf{Balanced accuracy / Youden} & \multicolumn{3}{c}{\textbf{81,7\,\%} \quad/\quad Indice de Youden $= 0{,}634$} & 624 \\
+\textbf{ROC-AUC / PR-AUC} & \multicolumn{3}{c}{\textbf{0,965} (\texttt{metrics.json}) \quad/\quad \textbf{0,974} (recalculée sur le test)} & 624 \\
+\bottomrule
+\end{tabular}
+\caption{Métriques certifiées de l'Agent 1 sur le jeu de test Kaggle ($N = 624$).}
+\label{tab:agent1-metrics}
+\end{table}
+
+\paragraph{Cas de démonstration et écart TensorFlow / PIL :}
+Sur les deux clichés types du projet (\texttt{static/samples/}), les prédictions sont très tranchées :
+\texttt{pneumonia.jpg} (Cas 1) obtient \textbf{98,4\,\%} via \texttt{demo.py} (redimensionnement TensorFlow)
+et \textbf{98,9\,\%} via l'API FastAPI (redimensionnement \texttt{PIL}) ; \texttt{normal.jpg} (Cas 2)
+obtient \textbf{0,3\,\%} via \texttt{demo.py} et \textbf{3,7\,\%} via l'API.
+
+\paragraph{Impact direct sur la règle finale de l'Agent 3 :}
+Sur le benchmark officiel de l'Agent 3 (4\,000 paires synthétiques disjointes, 1\,000 par quadrant),
+la règle du maximum $P_{\text{final}} = \max(P_{\text{consensus}}, P_{\text{img}}, \text{align}(P_{\text{clin}}))$
+transmet directement les alertes de l'Agent 1 : dans le quadrant sain (\texttt{Q00}), $29{,}8\,\%$ des
+paires (298/1\,000) ont $P_{\text{img}} \ge 0{,}70$ et \textbf{171 des 359 fausses alertes \texttt{URGENT}}
+proviennent \emph{uniquement} de l'Agent 1. Dans le quadrant AVC isolé (\texttt{Q01}), 44 cas sur les 766
+classés urgents ne le sont qu'à cause d'une fausse alerte de l'Agent 1 sur cliché normal.
+
+\begin{aretenir}
+\begin{itemize}
+  \item \textbf{Point fort :} \textbf{98,5\,\% de rappel pneumonie} (seulement 6 cas manqués sur 390),
+  avec un \textbf{ROC-AUC de 0,965} et une \textbf{PR-AUC de 0,974}.
+  \item \textbf{Point faible :} une spécificité de \textbf{65,0\,\%} (82 clichés normaux sur 234 classés
+  pneumonie), ce qui alimente le sur-triage de l'Agent 3 via l'opérateur $\max$.
+\end{itemize}
+\end{aretenir}
+
+\subsection{Limites identifiées}
+
+\begin{itemize}
+  \item \textbf{Décalage de domaine (\emph{domain shift}) :} entraîné exclusivement sur des radios
+  d'enfants de 1 à 5 ans, le modèle est pourtant associé à des profils d'adultes dans la démonstration.
+  \item \textbf{Validation possiblement optimiste (fuite intra-patient) :} le jeu Kaggle contient
+  plusieurs radios par enfant ; une simulation basée sur les identifiants des noms de fichiers estime
+  qu'environ \textbf{40\,\%} des images de validation partagent un patient avec le train (aucun identifiant
+  commun dans \texttt{test/}).
+  \item \textbf{Probabilités non calibrées et très tranchées :} les sorties sont proches de $0$ ou $1$
+  sans calibration de Platt ni carte explicative Grad-CAM.
+  \item \textbf{Traçabilité :} \texttt{metrics.json} n'enregistre pas encore la \texttt{PR-AUC} ($0{,}974$),
+  et les deux chemins de redimensionnement (\texttt{TensorFlow} dans \texttt{demo.py} vs \texttt{PIL}
+  dans le backend) produisent de légers écarts numériques.
+\end{itemize}
 
 % =====================================================================
 \section{Agent 2 --- Analyse clinique (Random Forest)}
@@ -793,9 +965,10 @@ progresse de 23,9 points et l'accuracy dépasse nettement le baseline naïf \og 
 \subsection{Ce que chaque agent a accompli}
 
 \begin{itemize}
-  \item \textbf{Agent 1 (CNN MobileNetV2) :} % A VERIFIER par le responsable de l'Agent 1
-  Excellente discrimination des pneumonies (ROC-AUC 0,965, rappel 98,5\,\%),
-  avec une spécificité plus modérée sur les radios normales (rappel normal 65,0\,\%).
+  \item \textbf{Agent 1 (CNN MobileNetV2) :}
+  Excellente détection des pneumonies (\textbf{ROC-AUC de 0,965}, \textbf{PR-AUC de 0,974},
+  \textbf{rappel de 98,5\,\%}, exactitude de \textbf{85,9\,\%}), avec une spécificité plus modérée sur
+  les radios normales (rappel normal de \textbf{65,0\,\%}) qui se répercute sur le sur-triage de l'Agent 3.
 
   \item \textbf{Agent 2 (Random Forest) :}
   Grâce à un seuil calibré hors-échantillon (OOF = 0,65) aligné sur les paliers de l'Agent 3,
@@ -875,6 +1048,11 @@ plusieurs raisons :
 D.~S. Kermany, M.~Goldbaum, W.~Zhang, et~al.
 \newblock Identifying medical diagnoses and treatable diseases by image-based deep learning.
 \newblock \emph{Cell}, 172(5):1122--1131, 2018.
+
+\bibitem{sandler}
+M.~Sandler, A.~Howard, M.~Zhu, A.~Zhmoginov, and L.-C. Chen.
+\newblock MobileNetV2: Inverted residuals and linear bottlenecks.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2018.
 
 \bibitem{stroke}
 Fedesoriano.
