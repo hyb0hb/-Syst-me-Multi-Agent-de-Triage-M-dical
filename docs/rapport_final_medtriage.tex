@@ -236,9 +236,9 @@ et \texttt{PNEUMONIA = 1}) :
 
 \begin{table}[htbp]
 \centering\small\arrayrulecolor{violet}
-\begin{tabular}{lcccc}
+\begin{tabular}{lcccp{5.2cm}}
 \toprule
-\rowcolor{lavande}\textbf{Dossier Kaggle} & \textbf{NORMAL (0)} & \textbf{PNEUMONIA (1)} & \textbf{Total} & \textbf{Utilisation réelle dans le code} \\
+\rowcolor{lavande}\textbf{Dossier Kaggle} & \textbf{NORMAL} & \textbf{PNEUMONIA} & \textbf{Total} & \textbf{Utilisation réelle dans le code} \\
 \midrule
 \texttt{train} & 1\,341 & 3\,875 & 5\,216 (74,3\,\%) & 80\,\% apprentissage ($\approx 4\,173$) / 20\,\% validation ($\approx 1\,043$) \\
 \texttt{val} & 8 & 8 & 16 & Inutilisable (trop petit), remplacé par 20\,\% du \texttt{train} \\
@@ -289,7 +289,7 @@ normalisation $[0 ; 255] \to [-1 ; 1]$ embarquée dans le modèle sauvegardé.}
 
 \begin{table}[htbp]
 \centering\small\arrayrulecolor{violet}
-\begin{tabular}{lll}
+\begin{tabular}{p{3.0cm}p{5.8cm}p{5.8cm}}
 \toprule
 \rowcolor{lavande}\textbf{Bloc} & \textbf{Paramètres} & \textbf{Justification technique} \\
 \midrule
@@ -329,15 +329,18 @@ obtient les performances résumées dans la figure~\ref{fig:agent1-cm} et le tab
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[cell/.style={minimum width=3.8cm, minimum height=1.5cm, align=center, draw=white, line width=2pt, font=\small}]
-  \node[cell, fill=green!22] (a) at (0,0) {\textbf{\Large 152}\\Vrais Négatifs (VN)\\\small Spécificité = 65,0\,\%};
-  \node[cell, fill=orange!30] (b) at (3.8,0) {\textbf{\Large 82}\\Faux Positifs (FP)\\\small 35,0\,\% des radios saines};
-  \node[cell, fill=red!25] (c) at (0,-1.5) {\textbf{\Large 6}\\Faux Négatifs (FN)\\\small 1,5\,\% manqués};
-  \node[cell, fill=violet, text=white] (d) at (3.8,-1.5) {\textbf{\Large 384}\\Vrais Positifs (TP)\\\small Rappel = 98,5\,\%};
-  \node[font=\small\bfseries, color=aubergine] at (0,1.2) {Prédit : NORMAL ($< 0{,}50$)};
-  \node[font=\small\bfseries, color=aubergine] at (3.8,1.2) {Prédit : PNEUMONIA ($\ge 0{,}50$)};
-  \node[font=\small\bfseries, color=aubergine, anchor=east] at (-2.0,0) {Réel : NORMAL ($N=234$)};
-  \node[font=\small\bfseries, color=aubergine, anchor=east] at (-2.0,-1.5) {Réel : PNEUMONIA ($N=390$)};
+\begin{tikzpicture}[
+  cell/.style={rounded corners=3pt, text width=4.3cm, minimum height=2.05cm, align=center, inner sep=6pt, draw=white, line width=2pt, font=\small},
+  hdr/.style={font=\small\bfseries, color=aubergine, align=center},
+  rowhdr/.style={font=\small\bfseries, color=aubergine, align=right}]
+  \node[cell, fill=green!22] (a) {\textbf{\Large 152}\\[2pt]Vrais Négatifs (VN)\\[2pt]{\footnotesize Spécificité $= 65{,}0\,\%$}};
+  \node[cell, fill=orange!30, right=4pt of a] (b) {\textbf{\Large 82}\\[2pt]Faux Positifs (FP)\\[2pt]{\footnotesize $35{,}0\,\%$ des radios saines}};
+  \node[cell, fill=red!25, below=4pt of a] (c) {\textbf{\Large 6}\\[2pt]Faux Négatifs (FN)\\[2pt]{\footnotesize $1{,}5\,\%$ manqués}};
+  \node[cell, fill=violet, text=white, right=4pt of c] (d) {\textbf{\Large 384}\\[2pt]Vrais Positifs (TP)\\[2pt]{\footnotesize Rappel $= 98{,}5\,\%$}};
+  \node[hdr, above=6pt of a] {Prédit : NORMAL ($< 0{,}50$)};
+  \node[hdr, above=6pt of b] {Prédit : PNEUMONIA ($\ge 0{,}50$)};
+  \node[rowhdr, left=10pt of a] {Réel : NORMAL\\($N = 234$)};
+  \node[rowhdr, left=10pt of c] {Réel : PNEUMONIA\\($N = 390$)};
 \end{tikzpicture}
 \caption{Matrice de confusion de l'Agent 1 sur les 624 radiographies de test (seuil $0{,}50$).}
 \label{fig:agent1-cm}
@@ -572,9 +575,9 @@ générer peu de fausses alarmes (tableau~\ref{tab:comparaison}, figure~\ref{fig
 
 \begin{table}[htbp]
 \centering\small\arrayrulecolor{violet}
-\begin{tabular}{p{5.5cm}cccccc}
+\begin{tabular}{p{4.8cm}cccccc}
 \toprule
-\rowcolor{lavande}\textbf{Configuration testée} & \textbf{Seuil} & \textbf{ROC-AUC} & \textbf{Précision} & \textbf{Rappel} & \textbf{$F_1$} & \textbf{Fausses alertes} \\
+\rowcolor{lavande}\textbf{Configuration testée} & \textbf{Seuil} & \textbf{ROC-AUC} & \textbf{Précision} & \textbf{Rappel} & \textbf{$F_1$} & \textbf{FP} \\
 \midrule
 Poids standard (seuil symétrique) & 0,50 & 0,8459 & 15,1\,\% & 80,0\,\% & 0,254 & 225 \\
 Poids asymétrique $\{0{:}1,\ 1{:}10\}$ & 0,50 & 0,8425 & 21,0\,\% & 66,0\,\% & 0,319 & 124 \\
@@ -654,15 +657,18 @@ La matrice de confusion (figure~\ref{fig:confusion}) montre le détail des préd
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[cell/.style={minimum width=3.8cm, minimum height=1.5cm, align=center, draw=white, line width=2pt, font=\small}]
-  \node[cell, fill=green!22] (a) at (0,0) {\textbf{\Large 874}\\Vrais Négatifs (TN)\\\small Pas d'AVC $\to$ classé Non urgent\\\small \checkmark\ Correct};
-  \node[cell, fill=orange!30] (b) at (3.8,0) {\textbf{\Large 98}\\Faux Positifs (FP)\\\small Pas d'AVC $\to$ classé Urgent\\\small Fausse alarme};
-  \node[cell, fill=red!25] (c) at (0,-1.5) {\textbf{\Large 19}\\Faux Négatifs (FN)\\\small AVC réel $\to$ classé Non urgent\\\small \texttimes\ AVC manqué};
-  \node[cell, fill=violet, text=white] (d) at (3.8,-1.5) {\textbf{\Large 31}\\Vrais Positifs (TP)\\\small AVC réel $\to$ classé Urgent\\\small \checkmark\ Correct};
-  \node[font=\small\bfseries, color=aubergine] at (0,1.2) {Prédit : Non urgent ($< 0{,}65$)};
-  \node[font=\small\bfseries, color=aubergine] at (3.8,1.2) {Prédit : Urgent ($\ge 0{,}65$)};
-  \node[font=\small\bfseries, color=aubergine, anchor=east] at (-2.0,0) {Réel : Sans AVC ($N=972$)};
-  \node[font=\small\bfseries, color=aubergine, anchor=east] at (-2.0,-1.5) {Réel : Avec AVC ($N=50$)};
+\begin{tikzpicture}[
+  cell/.style={rounded corners=3pt, text width=4.3cm, minimum height=2.2cm, align=center, inner sep=6pt, draw=white, line width=2pt, font=\small},
+  hdr/.style={font=\small\bfseries, color=aubergine, align=center},
+  rowhdr/.style={font=\small\bfseries, color=aubergine, align=right}]
+  \node[cell, fill=green!22] (a) {\textbf{\Large 874}\\[2pt]Vrais Négatifs (TN)\\[2pt]{\footnotesize Pas d'AVC $\to$ Non urgent\\(\checkmark\ Correct)}};
+  \node[cell, fill=orange!30, right=4pt of a] (b) {\textbf{\Large 98}\\[2pt]Faux Positifs (FP)\\[2pt]{\footnotesize Pas d'AVC $\to$ Urgent\\(Fausse alarme)}};
+  \node[cell, fill=red!25, below=4pt of a] (c) {\textbf{\Large 19}\\[2pt]Faux Négatifs (FN)\\[2pt]{\footnotesize AVC réel $\to$ Non urgent\\(\texttimes\ AVC manqué)}};
+  \node[cell, fill=violet, text=white, right=4pt of c] (d) {\textbf{\Large 31}\\[2pt]Vrais Positifs (TP)\\[2pt]{\footnotesize AVC réel $\to$ Urgent\\(\checkmark\ Correct)}};
+  \node[hdr, above=6pt of a] {Prédit : Non urgent ($< 0{,}65$)};
+  \node[hdr, above=6pt of b] {Prédit : Urgent ($\ge 0{,}65$)};
+  \node[rowhdr, left=10pt of a] {Réel : Sans AVC\\($N = 972$)};
+  \node[rowhdr, left=10pt of c] {Réel : Avec AVC\\($N = 50$)};
 \end{tikzpicture}
 \caption{Matrice de confusion sur les 1\,022 patients de test au seuil 0,65.}
 \label{fig:confusion}
@@ -891,15 +897,18 @@ Urgents manqués (FN) / Fausses alertes (FP) & 972 / 205 & \textbf{256 / 359} & 
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[cell/.style={minimum width=3.9cm, minimum height=1.5cm, align=center, draw=white, line width=2pt, font=\small}]
-  \node[cell, fill=green!22] (a) at (0,0) {\textbf{\Large 641}\\Vrais Négatifs (VN)\\\small Spécificité = 64,1\,\%};
-  \node[cell, fill=orange!30] (b) at (3.9,0) {\textbf{\Large 359}\\Faux Positifs (FP)\\\small Sur-triage};
-  \node[cell, fill=red!25] (c) at (0,-1.5) {\textbf{\Large 256}\\Faux Négatifs (FN)\\\small (dont 151 À surveiller)};
-  \node[cell, fill=violet, text=white] (d) at (3.9,-1.5) {\textbf{\Large 2\,744}\\Vrais Positifs (TP)\\\small Rappel = 91,5\,\%};
-  \node[font=\small\bfseries, color=aubergine] at (0,1.2) {Prédit $< 0{,}70$};
-  \node[font=\small\bfseries, color=aubergine] at (3.9,1.2) {Prédit URGENT ($\ge 0{,}70$)};
-  \node[font=\small\bfseries, color=aubergine, anchor=east] at (-2.05,0) {Réel Non urgent ($N=1\,000$)};
-  \node[font=\small\bfseries, color=aubergine, anchor=east] at (-2.05,-1.5) {Réel Urgent ($N=3\,000$)};
+\begin{tikzpicture}[
+  cell/.style={rounded corners=3pt, text width=4.3cm, minimum height=2.05cm, align=center, inner sep=6pt, draw=white, line width=2pt, font=\small},
+  hdr/.style={font=\small\bfseries, color=aubergine, align=center},
+  rowhdr/.style={font=\small\bfseries, color=aubergine, align=right}]
+  \node[cell, fill=green!22] (a) {\textbf{\Large 641}\\[2pt]Vrais Négatifs (VN)\\[2pt]{\footnotesize Spécificité $= 64{,}1\,\%$}};
+  \node[cell, fill=orange!30, right=4pt of a] (b) {\textbf{\Large 359}\\[2pt]Faux Positifs (FP)\\[2pt]{\footnotesize Sur-triage}};
+  \node[cell, fill=red!25, below=4pt of a] (c) {\textbf{\Large 256}\\[2pt]Faux Négatifs (FN)\\[2pt]{\footnotesize dont 151 À surveiller}};
+  \node[cell, fill=violet, text=white, right=4pt of c] (d) {\textbf{\Large 2\,744}\\[2pt]Vrais Positifs (TP)\\[2pt]{\footnotesize Rappel $= 91{,}5\,\%$}};
+  \node[hdr, above=6pt of a] {Prédit $< 0{,}70$};
+  \node[hdr, above=6pt of b] {Prédit URGENT ($\ge 0{,}70$)};
+  \node[rowhdr, left=10pt of a] {Réel : Non urgent\\($N = 1\,000$)};
+  \node[rowhdr, left=10pt of c] {Réel : Urgent\\($N = 3\,000$)};
 \end{tikzpicture}
 \caption{Matrice de confusion de la règle finale déployée ($P_{\text{final}} \ge 0{,}70$) sur 4\,000 paires.
 Sur les 256 urgents sous $0{,}70$, 151 sont tout de même interceptés au palier À SURVEILLER ($[0{,}40 ; 0{,}70[$),
