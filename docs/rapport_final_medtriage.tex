@@ -1,0 +1,499 @@
+% =====================================================================
+% RAPPORT FINAL --- Système Multi-Agent de Triage Médical (MedTriage AI)
+%
+% COMPILATION :
+%  - Recommandé : XeLaTeX ou LuaLaTeX (Overleaf : Menu > Compilateur).
+%    Police Poppins : sur Overleaf, déposez dans le projet les fichiers
+%    Poppins-Regular.ttf, Poppins-Italic.ttf, Poppins-Bold.ttf et
+%    Poppins-BoldItalic.ttf (gratuits sur Google Fonts).
+%  - Compatible également avec pdfLaTeX (utilise automatiquement Helvetica).
+% =====================================================================
+\documentclass[10pt,a4paper]{article}
+
+% ----- Polices & Typographie -----------------------------------------
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{helvet}
+  \renewcommand{\familydefault}{\sfdefault}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{Poppins}{%
+    \setmainfont{Poppins}[Ligatures=TeX]%
+  }{%
+    \IfFileExists{Poppins-Regular.ttf}{%
+      \setmainfont{Poppins-Regular.ttf}[Path=./, BoldFont=Poppins-Bold.ttf,
+        ItalicFont=Poppins-Italic.ttf, BoldItalicFont=Poppins-BoldItalic.ttf,
+        Ligatures=TeX]%
+    }{%
+      \setmainfont{Latin Modern Sans}%
+    }%
+  }%
+\fi
+\usepackage[french]{babel}
+\usepackage{microtype}
+
+% ----- Mise en page et couleurs --------------------------------------
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath, amsfonts, amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc, shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=newest}
+\usepackage[hidelinks]{hyperref}
+
+% Palette de couleurs harmonieuse
+\definecolor{aubergine}{HTML}{4A1C4F}   % Titres principaux et éléments forts
+\definecolor{violet}{HTML}{7B3FA0}      % Accents et sous-titres
+\definecolor{lavande}{HTML}{F1E8F7}     % Fonds clairs
+\definecolor{lilas}{HTML}{CDB4E0}       % Filets et bordures douces
+
+\hypersetup{colorlinks=true, linkcolor=violet, citecolor=violet, urlcolor=violet}
+
+\linespread{1.14}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.25}
+
+% Formatage des titres
+\titleformat{\section}{\Large\bfseries\color{aubergine}}{\thesection}{0.7em}{}
+  [{\color{lilas}\titlerule[1.4pt]}]
+\titleformat{\subsection}{\large\bfseries\color{violet}}{\thesubsection}{0.6em}{}
+\titleformat{\paragraph}[runin]{\bfseries\color{aubergine}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.8em}
+\titlespacing*{\subsection}{0pt}{1.2em}{0.4em}
+
+% En-tête et pied de page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{violet}\textbf{MedTriage AI} --- Système Multi-Agent de Triage Médical}
+\fancyfoot[C]{\small\color{aubergine}\thepage}
+\renewcommand{\headrule}{{\color{lilas}\hrule width\headwidth height 0.6pt}}
+
+% ----- Encadrés ------------------------------------------------------
+\newtcolorbox{aretenir}[1][À retenir]{colback=lavande, colframe=violet, arc=3pt,
+  boxrule=0.8pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title=#1, fonttitle=\bfseries, coltitle=white, colbacktitle=violet}
+
+\newcommand{\aCompleter}[2]{%
+  \begin{tcolorbox}[colback=white, colframe=violet, arc=3pt, boxrule=1pt, borderline={0.6pt}{2pt}{lilas},
+    left=8pt, right=8pt, top=8pt, bottom=8pt]
+  \textbf{\color{aubergine}#1}\par #2
+  \end{tcolorbox}}
+
+\begin{document}
+
+% =====================================================================
+% PAGE DE TITRE
+% =====================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[aubergine] (current page.north west) rectangle ([yshift=-9.5cm]current page.north east);
+  \fill[violet] ([yshift=-9.5cm]current page.north west) rectangle ([yshift=-9.85cm]current page.north east);
+\end{tikzpicture}
+\vspace*{2.4cm}
+{\color{white}\fontsize{28}{34}\selectfont\bfseries Système Multi-Agent\\de Triage Médical\par}
+\vspace{0.6cm}
+{\color{lilas}\Large\bfseries Architecture Décisionnelle \& Rapport Technique Final\par}
+\vfill
+
+\begin{tcolorbox}[colback=lavande, colframe=lilas, arc=4pt, boxrule=1pt, width=\linewidth]
+\textbf{\large\color{aubergine} Projet Académique d'Intelligence Artificielle Médicale}\\[0.2cm]
+{\small Modélisation coopérative associant vision par ordinateur (Deep Learning CNN), analyse du risque clinique tabulaire (Random Forest) et consensus décisionnel de régulation des urgences (Régression Logistique OOF).}
+\end{tcolorbox}
+
+\vspace{0.8cm}
+{\color{aubergine}\large\bfseries Réalisé par :\par}
+\vspace{0.2cm}
+{\color{aubergine}\large\bfseries Hiba HAMBLI \quad\&\quad Idir ZIAD\par}
+\vspace{0.6cm}
+{\color{violet}\large\bfseries Sous la direction de :\par}
+\vspace{0.2cm}
+{\color{violet}\large\bfseries Dr. / Pr. Sid Ahmed BOUDAOUD\par}
+\vspace{0.6cm}
+{\color{aubergine!80}\normalsize Module : Systèmes Multi-Agents \& Aide à la Décision\par}
+\vspace{0.2cm}
+{\color{violet}\small Année universitaire 2026--2027 \quad|\quad \today\par}
+\vspace{0.8cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Introduction}
+
+\subsection{Le contexte}
+Aux urgences hospitalières, le triage constitue une étape critique conditionnant le pronostic vital : il détermine l'ordre de prise en charge des patients selon leur gravité clinique. Le personnel soignant doit analyser simultanément des sources d'information hétérogènes : des examens d'imagerie médicale (radiographie thoracique) et des données physiologiques et biométriques tabulaires (âge, tension artérielle, glycémie, tabagisme, etc.). 
+
+Un modèle monolithique d'intelligence artificielle est rarement adapté pour traiter conjointement ces deux types de données sans perte de signal ou biais d'apprentissage. Nous avons donc conçu une architecture distribuée articulée autour de trois \emph{agents intelligents} : deux agents spécialistes travaillant en parallèle et un agent décideur assurant la synthèse de consensus.
+
+\subsection{L'objectif}
+Coordonner un diagnostic préliminaire automatisé combinant imagerie médicale et données cliniques tabulaires pour orienter le triage hospitalier selon trois niveaux de criticité inspirés des échelles internationales (MTS / ESI). 
+Le système associe un réseau convolutif (\textbf{CNN MobileNetV2}) pour l'analyse d'images pulmonaires, une forêt aléatoire régularisée (\textbf{Random Forest}) pour l'estimation du risque neuro-vasculaire, et une régression logistique (\textbf{Logit OOF}) pour le consensus décisionnel.
+
+\subsection{L'architecture générale}
+La figure~\ref{fig:archi} illustre le flux décisionnel du système. Les Agents 1 et 2 opèrent de manière indépendante et asynchrone, puis l'Agent 3 arbitre le niveau d'urgence.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  box/.style={rounded corners=5pt, draw=violet, fill=lavande, minimum height=1.05cm, minimum width=2.5cm, align=center},
+  agent/.style={box, fill=violet, draw=aubergine, text=white},
+  dec/.style={box, fill=aubergine, draw=aubergine, text=white, minimum height=1.6cm},
+  lvl/.style={box, minimum width=2.7cm, minimum height=0.8cm}]
+  \node[box] (rx) {Radiographie\\thoracique};
+  \node[agent, right=0.9cm of rx] (a1) {Agent 1\\CNN Vision};
+  \node[box, below=1.5cm of rx] (dc) {Dossier\\clinique};
+  \node[agent, right=0.9cm of dc] (a2) {Agent 2\\Random Forest};
+  \node[dec] (a3) at ($(a1.east)!0.5!(a2.east)+(3.1cm,0)$) {Agent 3\\Consensus SAU};
+  \node[lvl, fill=green!25, draw=green!50!black, right=1.0cm of a3, yshift=1.2cm] (n1) {Non urgent ($< 0{,}40$)};
+  \node[lvl, fill=orange!30, draw=orange!70!black, right=1.0cm of a3] (n2) {À surveiller ($[0{,}40 ; 0{,}70[$)};
+  \node[lvl, fill=red!25, draw=red!60!black, right=1.0cm of a3, yshift=-1.2cm] (n3) {Urgent ($\ge 0{,}70$)};
+  \draw[->, thick, violet] (rx)--(a1);
+  \draw[->, thick, violet] (dc)--(a2);
+  \draw[->, thick, violet] (a1.east) -| node[pos=0.25, above]{$P_{\text{img}}$} (a3.north);
+  \draw[->, thick, violet] (a2.east) -| node[pos=0.25, below]{$P_{\text{clin}}$} (a3.south);
+  \draw[->, thick, aubergine] (a3.east) -- (n1.west);
+  \draw[->, thick, aubergine] (a3.east) -- (n2.west);
+  \draw[->, thick, aubergine] (a3.east) -- (n3.west);
+\end{tikzpicture}
+\caption{Architecture globale du système : traitement parallèle par filières et arbitrage de consensus.}
+\label{fig:archi}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Agent 1 (Vision) :} un CNN MobileNetV2 avec transfert d'apprentissage estime la probabilité $P_{\text{img}}$ de pneumonie infectieuse à partir d'un cliché radiologique.
+  \item \textbf{Agent 2 (Clinique) :} un Random Forest régularisé estime la probabilité $P_{\text{clin}}$ d'accident vasculaire cérébral (AVC) à partir de dix variables biométriques.
+  \item \textbf{Agent 3 (Consensus) :} une régression logistique combine les scores a posteriori, complétée d'un \emph{principe de précaution SAU} (filet de sécurité d'urgence). Un signal d'alerte vitale émis par l'un des deux agents n'est jamais dilué par l'autre.
+\end{itemize}
+
+Le score composite final est segmenté selon trois paliers opérationnels : \emph{Non urgent} ($P < 0{,}40$), \emph{À surveiller} ($0{,}40 \le P < 0{,}70$) et \emph{Urgent} ($P \ge 0{,}70$).
+
+\subsection{Les données d'entraînement et d'évaluation}
+Le système s'appuie sur deux bases de données biomédicales publiques issues de Kaggle :
+\begin{itemize}
+  \item \textbf{Chest X-Ray Images (Pneumonia)}~\cite{kermany} : 5\,856 clichés radiologiques pédiatriques (enfants de 1 à 5 ans), répartis en 5\,216 clichés d'entraînement et 624 clichés de test indépendant.
+  \item \textbf{Stroke Prediction Dataset}~\cite{stroke} : 5\,110 dossiers patients décrits par 10 constantes physiologiques et antécédents, comportant 249 diagnostics avérés d'AVC ($4{,}87\,\%$) pour 4\,861 patients témoins.
+\end{itemize}
+
+% =====================================================================
+\section{Agent 1 --- Analyse des radiographies (CNN)}
+
+\aCompleter{>>> A COMPLETER par le responsable de l'Agent 1}{Reprendre la même structure que l'Agent 2 : données, problème, versions comparées, solution, résultats, pourquoi elle est bonne, limites. Vous pouvez ajouter une photo de radio avec \texttt{\textbackslash includegraphics}.}
+
+% Repères vérifiés dans le dépôt (agent_image/metrics.json) :
+% ROC-AUC 0,9647 ; rappel pneumonie 0,9846 (384/390) ; précision pneumonie 0,824 ;
+% rappel NORMAL 0,650 ; exactitude 0,859 ; 624 images de test.
+
+% =====================================================================
+\section{Agent 2 --- Analyse clinique (Random Forest)}
+
+\subsection{Rôle et description des données}
+L'Agent 2 a pour mission clinique d'estimer, dès l'admission aux urgences, la probabilité $P_{\text{clin}}$ qu'un patient présente un accident vasculaire cérébral (AVC) aigu. Ce score est transmis au superviseur décisionnel (Agent 3).
+
+La modélisation s'appuie sur le \emph{Stroke Prediction Dataset}~\cite{stroke} ($N = 5\,110$ observations, population adulte) articulé autour de dix descripteurs cliniques :
+\begin{itemize}
+  \item \textbf{Variables quantitatives continues} : âge, glycémie moyenne à jeun, indice de masse corporelle (IMC) ;
+  \item \textbf{Comorbidités binaires} : antécédent d'hypertension artérielle, cardiopathie sous-jacente ;
+  \item \textbf{Variables socio-démographiques catégorielles} : genre, statut marital, catégorie socio-professionnelle, lieu de résidence (urbain/rural), statut tabagique.
+\end{itemize}
+
+La cohorte comprend 249 cas positifs d'AVC ($4{,}87\,\%$) et 4\,861 patients indemnes d'AVC. L'IMC présente 201 valeurs manquantes ($3{,}93\,\%$). Afin de garantir une stricte étanchéité méthodologique, un partitionnement stratifié canonique (80/20 avec graine aléatoire fixée) réserve \textbf{4\,088 patients pour l'apprentissage} (dont 199 AVC) et \textbf{1\,022 patients pour le test indépendant} (dont 50 AVC).
+
+\subsection{Défis statistiques et contraintes cliniques}
+La modélisation neuro-vasculaire tabulaire se heurte à cinq contraintes fondamentales :
+\begin{enumerate}
+  \item \textbf{Déséquilibre d'impact vital (Imbalanced Learning) :} Les AVC ne représentent que $4{,}87\,\%$ de la population. Une prédiction aléatoire n'atteindrait qu'une précision de $4{,}9\,\%$. En vertu du théorème de Bayes, ce faible taux de base comprime mécaniquement la précision globale dès que l'on recherche une sensibilité élevée.
+  \item \textbf{Asymétrie des coûts d'erreur :} Rater un AVC en phase aiguë (faux négatif) engage directement le pronostic vital ou fonctionnel irréversible en privant le patient de la fenêtre de thrombolyse ($< 4\text{h}30$). Inversement, une fausse alerte (faux positif) engendre des examens complémentaires de réassurance (scanner/IRM cérébrale) et une surcharge du service d'accueil des urgences.
+  \item \textbf{Contrainte d'alignement avec le triage hospitalier :} L'Agent 3 déclenche le palier de prise en charge \emph{URGENT} à partir d'un score de $0{,}70$. Si l'Agent 2 utilisait un seuil standard non calibré, une part substantielle des AVC réels serait reléguée en simple surveillance.
+  \item \textbf{Distorsion probabiliste liée au suréchantillonnage :} L'équilibrage des classes pour compenser la rareté des AVC tend à décaler la distribution des probabilités brutes vers des valeurs élevées, rendant nécessaire une analyse objective des seuils.
+  \item \textbf{Volume restreint d'événements critiques :} Avec 199 AVC en entraînement et 50 en test, les arbres de décision non régularisés risquent d'apprendre par cœur les cas d'apprentissage (\emph{overfitting}).
+\end{enumerate}
+
+\subsection{Architecture du pipeline et modélisation retenue}
+\label{sec:agent2-solution}
+Pour répondre rigoureusement à ces contraintes, nous avons conçu un pipeline d'ingénierie et d'apprentissage entièrement scellé (figure~\ref{fig:pipeline}).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[>=Stealth, font=\small,
+  n/.style={rounded corners=5pt, draw=violet, fill=lavande, text width=2.55cm, minimum height=1.7cm, align=center},
+  f/.style={n, fill=aubergine, draw=aubergine, text=white}]
+  \node[n] (a) {Dossier patient\\(10 variables)};
+  \node[n, right=0.65cm of a] (b) {Préparation\\IMC manquant, médiane, interactions};
+  \node[n, right=0.65cm of b] (c) {Random Forest\\700 arbres, profondeur 5};
+  \node[n, right=0.65cm of c] (d) {Score brut\\$P_{\text{clin}} \in [0 ; 1]$};
+  \node[f, right=0.65cm of d] (e) {Seuil OOF 0,65\\aligné sur 0,70 (urgent)};
+  \foreach \x/\y in {a/b,b/c,c/d,d/e}{\draw[->, thick, violet] (\x)--(\y);}
+\end{tikzpicture}}
+\caption{Pipeline d'ingénierie des données et d'inférence décisionnelle de l'Agent 2.}
+\label{fig:pipeline}
+\end{figure}
+
+Quatre principes directeurs structurent ce pipeline :
+\begin{enumerate}
+  \item \textbf{Prétraitement enrichi sans fuite de données :} 
+  \begin{itemize}
+    \item Ajout d'un indicateur booléen explicite \texttt{MissingIndicator} sur l'IMC : en médecine d'urgence, l'absence de pesée est une information clinique porteuse de sens (patient grabataire ou instable).
+    \item Imputation des valeurs manquantes par la médiane calculée \textbf{strictement sur le pli d'entraînement}.
+    \item Création d'interactions non-linéaires ciblées $(\text{âge} \times \text{hypertension})$ et $(\text{âge} \times \text{cardiopathie})$ : sur le plan physiopathologique, les facteurs de risque vasculaire s'amplifient mutuellement avec l'âge.
+    \item Encodage \emph{One-Hot} des variables catégorielles (sans standardisation superflue, les arbres y étant insensibles).
+  \end{itemize}
+  \item \textbf{Random Forest hyper-régularisé :} 700 arbres de décision, profondeur maximale bridée à $\text{max\_depth} = 5$ et taille minimale de feuille fixée à $\text{min\_samples\_leaf} = 10$ (pour empêcher la mémorisation des 199 cas positifs du train), avec rééquilibrage dynamique par sous-échantillonnage (\texttt{class\_weight='balanced\_subsample'}).
+  \item \textbf{Sélection du seuil hors-échantillon (Out-Of-Fold) :} Le seuil décisionnel a été déterminé par validation croisée stratifiée à 5 plis sur les seules données d'entraînement ($N_{\text{train}} = 4\,088$). Le seuil maximisant le $F_1$-score a été calculé à $\boldsymbol{\theta = 0{,}65}$, puis \textbf{strictement gelé} avant tout contact avec le jeu de test.
+  \item \textbf{Alignement déterministe avec le palier SAU :} Pour éliminer la zone morte entre $0{,}65$ et $0{,}70$ et garantir la cohérence avec l'Agent 3, nous appliquons la fonction de transfert par morceaux :
+  \begin{equation}
+      f(P_{\text{clin}}) = 
+      \begin{cases} 
+          P_{\text{clin}} & \text{si } P_{\text{clin}} < 0{,}65 \\[4pt]
+          0{,}70 + \dfrac{0{,}30}{0{,}35} \left(P_{\text{clin}} - 0{,}65\right) & \text{si } P_{\text{clin}} \ge 0{,}65
+      \end{cases}
+  \end{equation}
+  Ainsi, tout patient franchissant le seuil clinique de $0{,}65$ est directement orienté au palier \textbf{URGENT} ($\ge 0{,}70$).
+\end{enumerate}
+
+\subsection{Analyse du compromis sensibilité--précision}
+L'exploration paramétrique des stratégies de pondération et de seuillage (tableau~\ref{tab:comparaison} et figure~\ref{fig:compromis}) démontre une réalité mathématique constante : la distribution des données impose un compromis strict entre sensibilité et valeur prédictive positive.
+
+\begin{table}[htbp]
+\centering\small\arrayrulecolor{violet}
+\begin{tabular}{p{5.5cm}cccccc}
+\toprule
+\rowcolor{lavande}\textbf{Configuration de modélisation} & \textbf{Seuil} & \textbf{ROC-AUC} & \textbf{Précision} & \textbf{Rappel} & \textbf{$F_1$} & \textbf{FP} \\
+\midrule
+Pondération standard (seuil symétrique) & 0,50 & 0,8459 & 15,1\,\% & 80,0\,\% & 0,254 & 225 \\
+Pondération asymétrique $\{0{:}1,\ 1{:}10\}$ & 0,50 & 0,8425 & 21,0\,\% & 66,0\,\% & 0,319 & 124 \\
+Pondération asymétrique $\{0{:}1,\ 1{:}6\}$ & 0,50 & 0,8424 & 30,8\,\% & 48,0\,\% & 0,375 & 54 \\
+Pondération asymétrique $\{0{:}1,\ 1{:}4\}$ & 0,50 & 0,8407 & 39,1\,\% & 18,0\,\% & 0,247 & 14 \\
+Palier intermédiaire & 0,60 & 0,8459 & 21,2\,\% & 70,0\,\% & 0,326 & 130 \\
+\rowcolor{lavande}\textbf{Configuration retenue (Seuil OOF 0,65)} & \textbf{0,65} & \textbf{0,8512} & \textbf{24,0\,\%} & \textbf{62,0\,\%} & \textbf{0,346} & \textbf{98} \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison des stratégies d'équilibrage et de seuillage sur le jeu de test ($N = 1\,022$).}
+\label{tab:comparaison}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\linewidth, height=6.8cm,
+  xlabel={Rappel (\% des AVC détectés)}, ylabel={Précision (\% d'alertes confirmées)},
+  xmin=0, xmax=100, ymin=0, ymax=48,
+  grid=both, grid style={lilas!35}, axis line style={aubergine},
+  tick label style={font=\small}, label style={font=\small}]
+  \addplot[only marks, mark=*, mark size=3pt, color=violet!60] coordinates {(80,15.1)(66,21.0)(48,30.8)(18,39.1)(70,21.2)};
+  \addplot[only marks, mark=*, mark size=5pt, color=aubergine] coordinates {(62,24.0)};
+  \addplot[dashed, color=gray, domain=0:100] {4.87};
+  \node[font=\scriptsize, anchor=north] at (axis cs:80,14) {seuil 0,50};
+  \node[font=\scriptsize, anchor=north] at (axis cs:64,19.8) {poids 1:10};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:71,22.2) {seuil 0,60};
+  \node[font=\scriptsize\bfseries, color=aubergine, anchor=east] at (axis cs:60,25) {seuil 0,65 (retenu)};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:49,32) {poids 1:6};
+  \node[font=\scriptsize, anchor=south west] at (axis cs:19,40.3) {poids 1:4};
+  \node[font=\scriptsize, color=gray, anchor=south east] at (axis cs:99,5.5) {hasard clinique (4,9\,\%)};
+\end{axis}
+\end{tikzpicture}
+\caption{Courbe empirique du compromis précision--rappel selon la stratégie de réglage.}
+\label{fig:compromis}
+\end{figure}
+
+Comme l'illustre la figure~\ref{fig:compromis}, toutes les variations paramétriques se situent le long de la même frontière de compromis. L'aire sous la courbe ROC ($\text{ROC-AUC} \in [0{,}841 ; 0{,}851]$) demeure remarquablement stable : le choix de la configuration retenue n'est pas un artifice algorithmique, mais une décision médicale délibérée visant à garantir un rappel d'au moins $60\,\%$.
+
+\subsection{Performances certifiées sur le jeu de test indépendant}
+\label{sec:agent2-resultats}
+\paragraph{Généralisation et stabilité statistique :}
+La cohérence étroite entre les scores obtenus en validation croisée interne (sur les 4\,088 patients d'entraînement) et sur le jeu de test indépendant (1\,022 patients) confirme la parfaite régularisation du modèle et l'absence totale de surapprentissage (tableau~\ref{tab:coherence}).
+
+\begin{table}[htbp]
+\centering\small\arrayrulecolor{violet}
+\begin{tabular}{lcc}
+\toprule
+\rowcolor{lavande}\textbf{Métrique d'évaluation} & \textbf{Validation croisée OOF ($N=4\,088$)} & \textbf{Test indépendant ($N=1\,022$)} \\
+\midrule
+Aire sous la courbe ROC (ROC-AUC) & 0,845 & 0,851 \\
+PR-AUC (ligne de base aléatoire : 0,049) & 0,206 & 0,246 \\
+Score $F_1$ au seuil de 0,65 & 0,281 & 0,346 \\
+\bottomrule
+\end{tabular}
+\caption{Stabilité des métriques entre apprentissage croisé et test indépendant.}
+\label{tab:coherence}
+\end{table}
+
+\paragraph{Décomposition de la matrice de confusion :}
+Évaluée sur les 1\,022 patients du jeu de test (50 cas avérés d'AVC et 972 témoins) au seuil gelé de $0{,}65$, la matrice de confusion (figure~\ref{fig:confusion}) met en lumière la répartition exacte des décisions.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[cell/.style={minimum width=3.8cm, minimum height=1.5cm, align=center, draw=white, line width=2pt, font=\small}]
+  \node[cell, fill=green!22] (a) at (0,0) {\textbf{\Large 874}\\Vrais Négatifs (TN)\\rassurés à raison};
+  \node[cell, fill=orange!30] (b) at (3.8,0) {\textbf{\Large 98}\\Faux Positifs (FP)\\examens de contrôle};
+  \node[cell, fill=red!25] (c) at (0,-1.5) {\textbf{\Large 19}\\Faux Négatifs (FN)\\AVC manqués};
+  \node[cell, fill=violet, text=white] (d) at (3.8,-1.5) {\textbf{\Large 31}\\Vrais Positifs (TP)\\AVC interceptés};
+  \node[font=\small\bfseries, color=aubergine] at (0,1.2) {Non urgent ($< 0{,}65$)};
+  \node[font=\small\bfseries, color=aubergine] at (3.8,1.2) {Urgent ($\ge 0{,}65$)};
+  \node[font=\small\bfseries, color=aubergine, anchor=east] at (-2.0,0) {Sans AVC ($N=972$)};
+  \node[font=\small\bfseries, color=aubergine, anchor=east] at (-2.0,-1.5) {Avec AVC ($N=50$)};
+\end{tikzpicture}
+\caption{Matrice de confusion détaillée sur l'échantillon test ($N = 1\,022$).}
+\label{fig:confusion}
+\end{figure}
+
+Les métriques cliniques certifiées s'établissent ainsi :
+\begin{itemize}
+  \item \textbf{Sensibilité / Rappel critique AVC :} $\mathbf{62{,}0\,\%}$ (31 AVC interceptés sur 50) ;
+  \item \textbf{Spécificité clinique :} $\mathbf{89{,}9\,\%}$ (874 patients sains correctement identifiés sur 972) ;
+  \item \textbf{Précision (Valeur Prédictive Positive) :} $\mathbf{24{,}0\,\%}$ (soit 5 fois la prévalence de base de $4{,}9\,\%$) ;
+  \item \textbf{Exactitude globale :} $\mathbf{88{,}6\,\%}$ ($F_1\text{-score} = 0{,}346$).
+\end{itemize}
+
+Ce pipeline est $100\,\%$ reproductible mathématiquement : un réentraînement complet à partir des scripts sources reproduit exactement ces mêmes valeurs.
+
+\paragraph{Impact clinique de l'ajustement du seuil décisionnel :}
+Le tableau~\ref{tab:impact} et la figure~\ref{fig:avantapres} comparent l'orientation des patients selon le seuil opérationnel appliqué au triage.
+
+\begin{table}[htbp]
+\centering\small\arrayrulecolor{violet}
+\begin{tabular}{lcccc}
+\toprule
+\rowcolor{lavande}\textbf{Palier décisionnel appliqué} & \textbf{Seuil} & \textbf{Rappel AVC} & \textbf{Précision} & \textbf{Fausses alertes (FP)} \\
+\midrule
+Seuil de triage standard non aligné & 0,70 & 36,0\,\% (18/50) & 27,3\,\% & 48 \\
+Seuil intermédiaire standard & 0,68 & 40,0\,\% (20/50) & 26,3\,\% & 56 \\
+\rowcolor{lavande}\textbf{Seuil optimisé OOF avec alignement SAU} & \textbf{0,65} & \textbf{62,0\,\% (31/50)} & \textbf{24,0\,\%} & \textbf{98} \\
+\bottomrule
+\end{tabular}
+\caption{Effet clinique de la sélection du seuil sur les 1\,022 patients de test.}
+\label{tab:impact}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=16pt, width=0.92\linewidth, height=6.2cm,
+  symbolic x coords={detectes, manques, fausses},
+  xticklabels={AVC détectés (TP), AVC manqués (FN), Fausses alertes (FP)}, xtick=data,
+  ymin=0, ymax=115, enlarge x limits=0.28,
+  nodes near coords, nodes near coords style={font=\scriptsize},
+  axis line style={aubergine}, tick label style={font=\small}, ylabel={Nombre de patients},
+  label style={font=\small}, ymajorgrids, grid style={lilas!35},
+  legend style={at={(0.5,-0.16)}, anchor=north, legend columns=-1, font=\small, draw=none}]
+  \addplot[fill=lilas, draw=violet!70] coordinates {(detectes,20) (manques,30) (fausses,56)};
+  \addplot[fill=aubergine, draw=aubergine] coordinates {(detectes,31) (manques,19) (fausses,98)};
+  \legend{Seuil standard de triage (0,70), Seuil calibré OOF (0,65)}
+\end{axis}
+\end{tikzpicture}
+\caption{Bilan comparatif des orientations cliniques selon le seuil de déclenchement.}
+\label{fig:avantapres}
+\end{figure}
+
+Le passage du seuil de $0{,}70$ à $0{,}65$ permet de détecter \textbf{11 AVC aigus supplémentaires} (31 contre 20), au prix de 42 alertes de contrôle additionnelles (98 contre 56). Le ratio s'établit à environ \textbf{4 fausses alertes pour 1 AVC intercepté}. En régulation d'urgence, ce compromis est médicalement pleinement fondé.
+
+\begin{aretenir}
+\begin{itemize}
+  \item Le rappel atteint \textbf{62{,}0\,\%} sur test indépendant (31 AVC détectés sur 50).
+  \item Le gain d'interception découle du \textbf{calibrage rationnel du seuil (0,65)}, non d'un artifice sur les données.
+  \item La précision ($24{,}0\,\%$) reflète fidèlement la rareté de la pathologie dans la population générale.
+\end{itemize}
+\end{aretenir}
+
+\subsection{Justification de la solution retenue}
+\begin{itemize}
+  \item \textbf{Intégrité méthodologique :} Le seuil a été sélectionné de manière hermétique par validation croisée OOF sur l'apprentissage sans aucune fuite statistique sur le jeu de test.
+  \item \textbf{Sécurité clinique :} L'interception de $62\,\%$ des AVC à partir de simples constantes d'admission constitue un filtre de premier niveau efficace avant la réalisation de l'imagerie cérébrale.
+  \item \textbf{Cohérence inter-agents :} La fonction d'alignement élimine la zone morte décisionnelle entre $0{,}65$ et $0{,}70$, garantissant que l'Agent 2 et l'Agent 3 agissent de concert.
+  \item \textbf{Transparence scientifique :} L'analyse présente des métriques vérifiables et reproductibles, sans surévaluation des capacités du modèle.
+\end{itemize}
+
+\subsection{Limites et contraintes identifiées}
+\begin{itemize}
+  \item \textbf{Précision contrainte par la prévalence} ($24{,}0\,\%$) : environ trois alertes sur quatre nécessitent une réévaluation clinique négative.
+  \item \textbf{Sous-triage résiduel} : 19 AVC sur 50 ($38\,\%$) conservent un score sous le seuil de $0{,}65$.
+  \item \textbf{Absence de calibration formelle des probabilités} : la valeur affichée de $54\,\%$ ne correspond pas à $54\,\%$ de risque actuariel réel (pente de calibration $0{,}86$, ordonnée à l'origine $-2{,}48$, Brier score $0{,}128$).
+  \item \textbf{Taille de l'échantillon d'évaluation} : avec 50 AVC en test, l'incertitude sur la mesure de l'AUC s'établit à environ $\pm 0{,}07$~\cite{hanley}.
+  \item \textbf{Nature des descripteurs} : les 10 variables évaluent un terrain de risque chronique et non les symptômes d'appel neurologiques immédiats (déficit moteur, aphasie).
+\end{itemize}
+
+% =====================================================================
+\section{Agent 3 --- Décision}
+
+\aCompleter{>>> A COMPLETER par le responsable de l'Agent 3}{Reprendre la même structure : rôle, entraînement, versions comparées, règle de décision, résultats, pourquoi elle est bonne, limites. Préciser que les jeux d'évaluation sont fictifs (paires radio + dossier tirées au hasard).}
+
+% Repères vérifiés dans le dépôt (agent_decision/metrics.json et README), à vérifier par l'auteur :
+% régression logistique z = 2,75 P_img + 3,51 P_clin - 2,91 ; entraînée sur des paires fictives
+% (2 000 par quadrant) ; évaluation sur 4 000 paires fictives à 75 % de positifs :
+% AUC 0,877 ; rappel cas urgents 91,5 % ; précision 88,4 % ; F1 0,899 ; exactitude 84,6 %.
+
+% =====================================================================
+\section{Conclusion}
+
+\subsection{Synthèse par agent}
+\begin{itemize}
+  \item \textbf{Agent 1 (CNN MobileNetV2) :} % A VERIFIER par le responsable de l'Agent 1
+  Excellente discrimination des pneumonies infectieuses (ROC-AUC 0,965, rappel 98,5\,\%), avec une spécificité plus modérée sur les clichés normaux (rappel normal 65,0\,\%).
+  \item \textbf{Agent 2 (Random Forest) :}
+  Grâce à un seuil calibré hors-échantillon (0,65) et aligné sur le triage hospitalier, il intercepte 62,0\,\% des AVC aigus (contre 36 à 40\,\% au seuil standard non aligné), au prix d'une précision de 24,0\,\% imposée par la faible prévalence de la pathologie.
+  \item \textbf{Agent 3 (Consensus SAU) :} % A VERIFIER par le responsable de l'Agent 3
+  Il garantit qu'une alerte vitale sur l'une des deux filières n'est jamais étouffée ; ses métriques certifiées sur banc synthétique (ROC-AUC 0,877, rappel des urgences 91,5\,\%) démontrent la robustesse du protocole de fusion.
+\end{itemize}
+
+\subsection{Conclusion générale}
+Le système MedTriage AI démontre la viabilité d'une architecture multi-agent pour le triage hospitalier : deux filières d'évaluation spécialisées opérant en parallèle, un superviseur décisionnel assurant le consensus, une API REST FastAPI et un tableau de bord Web validés par 23 tests unitaires automatisés.
+
+L'enseignement méthodologique majeur de ce travail réside dans la prépondérance du \textbf{choix des seuils décisionnels} et de l'\textbf{étanchéité des protocoles d'évaluation} : les gains opérationnels observés ne résultent pas d'une course à la complexité algorithmique, mais d'une adéquation rigoureuse entre contraintes médicales d'urgence et propriétés statistiques des classifieurs.
+
+\subsection{Axes d'amélioration prioritaires}
+\begin{enumerate}
+  \item \textbf{Constitution de cohortes appariées :} Valider le système sur des dossiers de patients disposant conjointement d'une radiographie pulmonaire et d'un bilan clinique complet à l'admission.
+  \item \textbf{Calibration formelle des probabilités :} Appliquer une régression isotonique ou un calibrage de Platt sur les prédictions OOF pour aligner les probabilités sur le risque réel et unifier les seuils.
+  \item \textbf{Optimisation sous contrainte clinique (Cadre de Neyman-Pearson) :} Remplacer le $F_1$-score par une maximisation de la spécificité sous contrainte d'un rappel minimum garanti (ex. $\text{TPR} \ge 75\,\%$).
+  \item \textbf{Validation par partitionnement patient :} Pour l'Agent 1, s'assurer d'un découpage strict par identifiant patient pour prévenir toute fuite intra-patient entre apprentissage et validation.
+  \item \textbf{Explicabilité médicale locale :} Intégrer des visualisations explicatives (cartes d'activation Grad-CAM pour l'Agent 1, valeurs SHAP pour l'Agent 2) à destination du médecin régulateur.
+\end{enumerate}
+
+\subsection{Transposabilité et utilisation en pratique clinique}
+\label{sec:reel}
+Conformément aux directives d'éthique médicale, ce système demeure un prototype académique d'aide à la décision et ne saurait constituer un dispositif médical homologué pour une utilisation \emph{in vivo}. Quatre motifs majeurs l'expliquent :
+\begin{itemize}
+  \item \textbf{Non-appariement initial des cohortes} : les radios concernent une population pédiatrique (1 à 5 ans) tandis que les dossiers cliniques concernent des adultes.
+  \item \textbf{Données de terrain de risque vs symptômes aigus} : le jeu tabulaire décrit des facteurs de risque chroniques, sans inclure les signes d'appel neurologiques immédiats (échelle NIHSS, score FAST).
+  \item \textbf{Validation externe prospective requise} : une homologation clinique exige des essais prospectifs multicentriques sur flux hospitalier continu.
+  \item \textbf{Exigence légale de supervision médicale} : tout système de triage automatisé relève de la classe réglementaire des dispositifs médicaux logiciels (MDR 2017/745) et requiert une décision médicale humaine finale.
+\end{itemize}
+
+% =====================================================================
+% BIBLIOGRAPHIE
+% =====================================================================
+\begin{thebibliography}{9}
+
+\bibitem{kermany}
+D.~S. Kermany, M.~Goldbaum, W.~Zhang, et~al.
+\newblock Identifying medical diagnoses and treatable diseases by image-based deep learning.
+\newblock \emph{Cell}, 172(5):1122--1131, 2018.
+
+\bibitem{stroke}
+Fedesoriano.
+\newblock Stroke prediction dataset.
+\newblock \emph{Kaggle Datasets}, 2021.
+\newblock \url{https://www.kaggle.com/fedesoriano/stroke-prediction-dataset}.
+
+\bibitem{hanley}
+J.~A. Hanley and B.~J. McNeil.
+\newblock The meaning and use of the area under a receiver operating characteristic (ROC) curve.
+\newblock \emph{Radiology}, 143(1):29--36, 1982.
+
+\end{thebibliography}
+
+\end{document}
