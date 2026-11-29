@@ -94,38 +94,47 @@
 \begin{titlepage}
 \thispagestyle{empty}
 \begin{tikzpicture}[remember picture,overlay]
-  \fill[aubergine] (current page.north west) rectangle ([yshift=-9.5cm]current page.north east);
-  \fill[violet] ([yshift=-9.5cm]current page.north west) rectangle ([yshift=-9.85cm]current page.north east);
+  \fill[aubergine] (current page.north west) rectangle ([yshift=-8.8cm]current page.north east);
+  \fill[violet] ([yshift=-8.8cm]current page.north west) rectangle ([yshift=-9.15cm]current page.north east);
 \end{tikzpicture}
-\vspace*{2.4cm}
+\vspace*{2.1cm}
 {\color{white}\fontsize{28}{34}\selectfont\bfseries Système Multi-Agent\\de Triage Médical\par}
 \vspace{0.6cm}
 {\color{lilas}\Large\bfseries MedTriage AI --- Rapport Technique Final\par}
-\vfill
+\vspace{1.8cm}
 
+\begin{tcolorbox}[colback=white, colframe=aubergine, arc=4pt, boxrule=1.8pt,
+  width=\linewidth, left=8pt, right=8pt, top=10pt, bottom=10pt,
+  title=\large\textbf{Dépôt GitHub du Projet (Code source, Modèles \& Tests)},
+  coltitle=white, colbacktitle=aubergine]
+\centering
+{\fontsize{10.5}{13}\selectfont\bfseries
+\href{https://github.com/hyb0hb/-Syst-me-Multi-Agent-de-Triage-M-dical/tree/main}{\color{aubergine}https://github.com/hyb0hb/-Syst-me-Multi-Agent-de-Triage-M-dical/tree/main}}
+\end{tcolorbox}
+
+\vspace{0.35cm}
 \begin{tcolorbox}[colback=lavande, colframe=lilas, arc=4pt, boxrule=1pt, width=\linewidth]
 \textbf{\large\color{aubergine} Projet Académique --- Intelligence Artificielle Appliquée}\\[0.2cm]
 {\small Système multi-agent de triage hospitalier automatisé combinant vision par ordinateur
 (\textbf{CNN MobileNetV2} avec Transfer Learning sur radiographies thoraciques),
 analyse du risque clinique tabulaire (\textbf{Random Forest} régularisé, 700 estimateurs)
 et consensus décisionnel (\textbf{Régression Logistique} Out-Of-Fold).
-Pipeline complet exposé via une \textbf{API REST FastAPI}, validé par 23 tests unitaires automatisés.}\\[0.3cm]
-{\small\bfseries\href{https://github.com/hyb0hb/-Syst-me-Multi-Agent-de-Triage-M-dical/tree/main}{\color{aubergine}https://github.com/hyb0hb/-Syst-me-Multi-Agent-de-Triage-M-dical/tree/main}}
+Pipeline complet exposé via une \textbf{API REST FastAPI}, validé par 23 tests unitaires automatisés.}
 \end{tcolorbox}
 
-\vspace{0.6cm}
+\vfill
 {\color{aubergine}\large\bfseries Réalisé par :\par}
-\vspace{0.2cm}
+\vspace{0.15cm}
 {\color{aubergine}\large\bfseries Hiba HAMBLI \quad\&\quad Idir ZIAD \quad\&\quad [Prénom NOM]\par}
-\vspace{0.5cm}
+\vspace{0.45cm}
 {\color{violet}\large\bfseries Sous la direction de :\par}
-\vspace{0.2cm}
+\vspace{0.15cm}
 {\color{violet}\large\bfseries Dr. / Pr. Sid Ahmed BOUDAOUD\par}
-\vspace{0.5cm}
+\vspace{0.45cm}
 {\color{aubergine!80}\normalsize Module : Systèmes Multi-Agents \& Aide à la Décision\par}
-\vspace{0.2cm}
+\vspace{0.15cm}
 {\color{violet}\small Année universitaire 2026--2027 \quad|\quad \today\par}
-\vspace{0.5cm}
+\vspace{0.3cm}
 \end{titlepage}
 
 \tableofcontents
