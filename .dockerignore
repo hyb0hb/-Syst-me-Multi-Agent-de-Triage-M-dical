@@ -1,0 +1,28 @@
+# Environnements virtuels et caches Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Contrôle de version
+.git/
+.gitignore
+
+# Données volumineuses non nécessaires à l'image de base
+# (les radiographies d'exemples sont dans static/samples/)
+data/chest_xray/
+data/nih_metadata.csv
+data/historique_triages.json
+data/*.zip
+data/*.tar.gz
+
+# Documentation et figures LaTeX
+docs/
+
+# Fichiers temporaires et IDE
+.vscode/
+.idea/
+*.log
+.DS_Store

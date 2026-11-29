@@ -1,0 +1,25 @@
+# ==============================================================================
+# Docker Compose pour MedTriage AI
+# Lance l'application FastAPI + UI Web en une commande avec rechargement à chaud
+# ==============================================================================
+
+services:
+  medtriage-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: medtriage-ai
+    ports:
+      - "8000:8000"
+    volumes:
+      # Synchronisation en direct du code local sans reconstruire l'image
+      - .:/app
+      # Protection des packages Linux du conteneur contre le .venv Windows
+      - /app/.venv
+      - /app/__pycache__
+    environment:
+      - MEDTRIAGE_HOST=0.0.0.0
+      - PORT=8000
+      - PYTHONUNBUFFERED=1
+    command: uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
+    restart: unless-stopped
