@@ -94,7 +94,6 @@ Les trois lignes ne sont pas comparables : jeux d'évaluation et prévalences di
 │   └── services/           # Logique métier (triage, modèles, historique)
 ├── docs/                   # Rapports académiques et figures vectorielles
 │   ├── rapport_final_medtriage_team1_gr4_finalV4 (1).tex # Rapport final LaTeX (version finale)
-│   ├── rapport_final_medtriage_group4_theme1.tex         # Rapport LaTeX (version précédente)
 │   └── figures/            # Graphiques haute résolution (matrice, compromis seuil)
 ├── static/                 # Interface Web interactive
 │   ├── index.html          # Dashboard médical responsive (sans hardcoding)
