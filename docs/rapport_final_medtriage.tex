@@ -18,16 +18,12 @@
   \usepackage{microtype}
 \else
   \usepackage{fontspec}
-  \IfFontExistsTF{Poppins}{%
-    \setmainfont{Poppins}[Ligatures=TeX]%
+  \IfFileExists{Poppins-Regular.ttf}{%
+    \setmainfont{Poppins-Regular.ttf}[Path=./, BoldFont=Poppins-Bold.ttf,
+      ItalicFont=Poppins-Italic.ttf, BoldItalicFont=Poppins-BoldItalic.ttf,
+      Ligatures=TeX]%
   }{%
-    \IfFileExists{Poppins-Regular.ttf}{%
-      \setmainfont{Poppins-Regular.ttf}[Path=./, BoldFont=Poppins-Bold.ttf,
-        ItalicFont=Poppins-Italic.ttf, BoldItalicFont=Poppins-BoldItalic.ttf,
-        Ligatures=TeX]%
-    }{%
-      \setmainfont{Latin Modern Sans}%
-    }%
+    \setmainfont{Latin Modern Sans}%
   }%
 \fi
 \usepackage[french]{babel}
@@ -148,7 +144,7 @@ Pipeline complet exposé via une \textbf{API REST FastAPI}, validé par 23 tests
 % =====================================================================
 \section{Introduction générale et vision multi-agent}
 
-\begin{aretenir}[Dépôt GitHub du projet (code source, modèles entraînés et suite de tests)]
+\begin{aretenir}[Dépôt GitHub du projet]
 L'ensemble des scripts d'entraînement reproductibles, des poids sérialisés, du serveur Web FastAPI,
 de l'outil en ligne de commande et de la suite de 23 tests automatisés est accessible à l'adresse :\\[0.15cm]
 {\small\bfseries\href{https://github.com/hyb0hb/-Syst-me-Multi-Agent-de-Triage-M-dical/tree/main}{\color{aubergine}https://github.com/hyb0hb/-Syst-me-Multi-Agent-de-Triage-M-dical/tree/main}}
@@ -876,11 +872,16 @@ Seuil intermédiaire & 0,60 & 0,8459 & 21,2\,\% & 70,0\,\% & 0,326 & 130 \\
   \node[font=\scriptsize, gray, anchor=south east] at (10.1, 4.87*0.12+0.04) {prédiction aléatoire (4,9\,\%)};
 
   % Points autres configurations
-  \fill[violet!70] (8.0, 15.1*0.12) circle (3pt) node[anchor=north, font=\scriptsize, black] {seuil 0,50};
-  \fill[violet!70] (6.6, 21.0*0.12) circle (3pt) node[anchor=north east, font=\scriptsize, black] {poids 1:10};
-  \fill[violet!70] (7.0, 21.2*0.12) circle (3pt) node[anchor=south west, font=\scriptsize, black] {seuil 0,60};
-  \fill[violet!70] (4.8, 30.8*0.12) circle (3pt) node[anchor=south west, font=\scriptsize, black] {poids 1:6};
-  \fill[violet!70] (1.8, 39.1*0.12) circle (3pt) node[anchor=south west, font=\scriptsize, black] {poids 1:4};
+  \fill[violet!70] (8.0, 15.1*0.12) circle (3pt);
+  \node[anchor=north, font=\scriptsize, black] at (8.0, 15.1*0.12-0.08) {seuil 0,50};
+  \fill[violet!70] (6.6, 21.0*0.12) circle (3pt);
+  \node[anchor=north east, font=\scriptsize, black] at (6.55, 21.0*0.12-0.05) {poids 1:10};
+  \fill[violet!70] (7.0, 21.2*0.12) circle (3pt);
+  \node[anchor=south west, font=\scriptsize, black] at (7.05, 21.2*0.12+0.05) {seuil 0,60};
+  \fill[violet!70] (4.8, 30.8*0.12) circle (3pt);
+  \node[anchor=south west, font=\scriptsize, black] at (4.85, 30.8*0.12+0.05) {poids 1:6};
+  \fill[violet!70] (1.8, 39.1*0.12) circle (3pt);
+  \node[anchor=south west, font=\scriptsize, black] at (1.85, 39.1*0.12+0.05) {poids 1:4};
 
   % Point retenu
   \fill[aubergine] (6.2, 24.0*0.12) circle (4.5pt);
