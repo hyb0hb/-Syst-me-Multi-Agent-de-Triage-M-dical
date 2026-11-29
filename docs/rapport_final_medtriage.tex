@@ -109,8 +109,8 @@
 (\textbf{CNN MobileNetV2} avec Transfer Learning sur radiographies thoraciques),
 analyse du risque clinique tabulaire (\textbf{Random Forest} régularisé, 700 estimateurs)
 et consensus décisionnel (\textbf{Régression Logistique} Out-Of-Fold).
-Pipeline complet exposé via une \textbf{API REST FastAPI}, validé par 23 tests unitaires automatisés.}\\[0.25cm]
-{\small\textbf{\color{aubergine}Code source (GitHub) :} \url{https://github.com/hyb0hb/-Syst-me-Multi-Agent-de-Triage-M-dical/tree/main}}
+Pipeline complet exposé via une \textbf{API REST FastAPI}, validé par 23 tests unitaires automatisés.}\\[0.3cm]
+{\small\bfseries\href{https://github.com/hyb0hb/-Syst-me-Multi-Agent-de-Triage-M-dical/tree/main}{\color{aubergine}https://github.com/hyb0hb/-Syst-me-Multi-Agent-de-Triage-M-dical/tree/main}}
 \end{tcolorbox}
 
 \vspace{0.6cm}
@@ -136,8 +136,8 @@ Pipeline complet exposé via une \textbf{API REST FastAPI}, validé par 23 tests
 
 \begin{aretenir}[Dépôt GitHub du projet (code source, modèles et tests)]
 L'ensemble du code source, des scripts d'entraînement reproductibles, des modèles entraînés,
-de l'interface Web FastAPI et des 23 tests automatisés est disponible à l'adresse :\\
-\url{https://github.com/hyb0hb/-Syst-me-Multi-Agent-de-Triage-M-dical/tree/main}
+de l'interface Web FastAPI et des 23 tests automatisés est disponible à l'adresse :\\[0.15cm]
+{\small\bfseries\href{https://github.com/hyb0hb/-Syst-me-Multi-Agent-de-Triage-M-dical/tree/main}{\color{aubergine}https://github.com/hyb0hb/-Syst-me-Multi-Agent-de-Triage-M-dical/tree/main}}
 \end{aretenir}
 
 \subsection{De quoi parle ce projet ?}
@@ -212,10 +212,10 @@ l'une des trois étiquettes de triage.
 
 Deux bases de données publiques gratuites de Kaggle :
 \begin{itemize}
-  \item \textbf{Chest X-Ray Images (Pneumonia)}~\cite{kermany} : 5\,856 radiographies pédiatriques
+  \item \textbf{Chest X-Ray Images (Pneumonia)} : 5\,856 radiographies pédiatriques
   (enfants de 1 à 5 ans), dont 5\,216 pour l'entraînement et 624 pour le test.
   Chaque image est étiquetée \texttt{NORMAL} ou \texttt{PNEUMONIA}.
-  \item \textbf{Stroke Prediction Dataset}~\cite{stroke} : 5\,110 dossiers patients décrits par
+  \item \textbf{Stroke Prediction Dataset} : 5\,110 dossiers patients décrits par
   10 variables. Parmi eux, 249 ont eu un AVC (soit 4,87\,\%), les 4\,861 autres n'en ont pas eu.
 \end{itemize}
 
@@ -237,7 +237,7 @@ que le cliché présente une \textbf{pneumonie} (infection des poumons visible s
 blanches sur la radio). Il ne pose pas de diagnostic médical et ne décide pas seul du triage : il
 transmet simplement $P_{\text{img}}$ à l'Agent 3.
 
-Le modèle s'appuie sur le jeu de données \emph{Chest X-Ray Images (Pneumonia)}~\cite{kermany}
+Le modèle s'appuie sur le jeu de données \emph{Chest X-Ray Images (Pneumonia)}
 (5\,856 radiographies pédiatriques d'enfants âgés de 1 à 5 ans, étiquetées \texttt{NORMAL = 0}
 et \texttt{PNEUMONIA = 1}) :
 
@@ -261,7 +261,7 @@ et \texttt{PNEUMONIA = 1}) :
 \begin{enumerate}
   \item \textbf{Jeu d'images trop petit pour un réseau profond entraîné de zéro :} avec 5\,216 images
   d'entraînement, un CNN classique mémoriserait les clichés (\emph{overfitting}). D'où le choix du
-  \textbf{Transfer Learning} à partir de MobileNetV2 pré-entraîné sur ImageNet~\cite{sandler}.
+  \textbf{Transfer Learning} à partir de MobileNetV2 pré-entraîné sur ImageNet.
   \item \textbf{Déséquilibre des classes ($74{,}3\,\%$ de pneumonies en entraînement) :} sans pondération,
   le modèle aurait tendance à prédire \og pneumonie \fg{} presque systématiquement.
   \item \textbf{Asymétrie clinique :} manquer une pneumonie (faux négatif) est plus grave qu'une
@@ -422,7 +422,7 @@ Un AVC, c'est quand un vaisseau du cerveau se bouche (manque d'oxygène) ou écl
 C'est une urgence vitale : si on rate un AVC, le patient peut mourir ou rester paralysé.
 L'Agent 2 sort un nombre entre 0 et 1, appelé $P_{\text{clin}}$, qui représente la probabilité estimée d'AVC.
 
-\paragraph{Le dataset :} Le \emph{Stroke Prediction Dataset}~\cite{stroke} contient $N = 5\,110$ lignes.
+\paragraph{Le dataset :} Le \emph{Stroke Prediction Dataset} contient $N = 5\,110$ lignes.
 Chaque ligne est un dossier patient décrit par 10 colonnes (= 10 \emph{features}) :
 
 \begin{center}\small
@@ -783,7 +783,7 @@ alertes supplémentaires. Le ratio est d'environ \textbf{4 fausses alarmes pour 
   (paralysie, troubles de la parole). Un vrai système clinique aurait besoin d'autres données.
 
   \item \textbf{Petit échantillon de test} : avec seulement 50 AVC en test, l'incertitude sur la
-  ROC-AUC est d'environ $\pm 0{,}07$~\cite{hanley}.
+  ROC-AUC est d'environ $\pm 0{,}07$.
 \end{itemize}
 
 % =====================================================================
@@ -1054,33 +1054,5 @@ plusieurs raisons :
   \item Tout système de triage automatisé relève légalement des dispositifs médicaux logiciels
   (réglementation MDR 2017/745) et requiert une décision médicale humaine finale.
 \end{itemize}
-
-% =====================================================================
-% BIBLIOGRAPHIE
-% =====================================================================
-\begin{thebibliography}{9}
-
-\bibitem{kermany}
-D.~S. Kermany, M.~Goldbaum, W.~Zhang, et~al.
-\newblock Identifying medical diagnoses and treatable diseases by image-based deep learning.
-\newblock \emph{Cell}, 172(5):1122--1131, 2018.
-
-\bibitem{sandler}
-M.~Sandler, A.~Howard, M.~Zhu, A.~Zhmoginov, and L.-C. Chen.
-\newblock MobileNetV2: Inverted residuals and linear bottlenecks.
-\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2018.
-
-\bibitem{stroke}
-Fedesoriano.
-\newblock Stroke prediction dataset.
-\newblock \emph{Kaggle Datasets}, 2021.
-\newblock \url{https://www.kaggle.com/fedesoriano/stroke-prediction-dataset}.
-
-\bibitem{hanley}
-J.~A. Hanley and B.~J. McNeil.
-\newblock The meaning and use of the area under a receiver operating characteristic (ROC) curve.
-\newblock \emph{Radiology}, 143(1):29--36, 1982.
-
-\end{thebibliography}
 
 \end{document}
