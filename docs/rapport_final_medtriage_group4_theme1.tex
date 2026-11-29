@@ -1,11 +1,11 @@
 % =====================================================================
-% RAPPORT FINAL (20 PAGES) --- Système Multi-Agent de Triage Médical (MedTriage AI)
+% RAPPORT FINAL (20 PAGES, 14pt) --- Système Multi-Agent de Triage Médical
 %
 % COMPILATION (Overleaf)
-%  - Recommandé sur Overleaf gratuit (~3s) : pdfLaTeX (Helvetica).
+%  - Recommandé sur Overleaf gratuit (~3s) : pdfLaTeX (Helvetica, 14pt).
 %  - Compatible également avec XeLaTeX ou LuaLaTeX.
 % =====================================================================
-\documentclass[11pt,a4paper]{article}
+\documentclass[14pt,a4paper]{extarticle}
 
 % ----- Polices & Typographie -----------------------------------------
 \usepackage{iftex}
@@ -28,7 +28,7 @@
 \usepackage[french]{babel}
 
 % ----- Mise en page et couleurs --------------------------------------
-\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage[a4paper,margin=1.85cm,headheight=17pt]{geometry}
 \usepackage{amsmath, amsfonts, amssymb}
 \usepackage{booktabs}
 \usepackage{array}
@@ -47,36 +47,38 @@
 
 \hypersetup{colorlinks=true, linkcolor=violet, citecolor=violet, urlcolor=violet}
 
-\linespread{1.18}
+\linespread{1.05}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{0.52em}
+\setlength{\parskip}{0.35em}
 \setlength{\emergencystretch}{2em}
-\renewcommand{\arraystretch}{1.28}
+\renewcommand{\arraystretch}{1.15}
 
-\titleformat{\section}{\Large\bfseries\color{aubergine}}{\thesection}{0.7em}{}
-  [{\color{lilas}\titlerule[1.4pt]}]
-\titleformat{\subsection}{\large\bfseries\color{violet}}{\thesubsection}{0.6em}{}
-\titleformat{\subsubsection}{\normalsize\bfseries\color{aubergine}}{\thesubsubsection}{0.5em}{}
+\titleformat{\section}{\large\bfseries\color{aubergine}}{\thesection}{0.6em}{}
+  [{\color{lilas}\titlerule[1.3pt]}]
+\titleformat{\subsection}{\normalsize\bfseries\color{violet}}{\thesubsection}{0.55em}{}
+\titleformat{\subsubsection}{\small\bfseries\color{aubergine}}{\thesubsubsection}{0.5em}{}
 \titleformat{\paragraph}[runin]{\bfseries\color{aubergine}}{}{0pt}{}
-\titlespacing*{\section}{0pt}{1.4em}{0.7em}
-\titlespacing*{\subsection}{0pt}{1.1em}{0.45em}
-\titlespacing*{\subsubsection}{0pt}{0.85em}{0.3em}
+\titlespacing*{\section}{0pt}{1.1em}{0.5em}
+\titlespacing*{\subsection}{0pt}{0.85em}{0.3em}
+\titlespacing*{\subsubsection}{0pt}{0.65em}{0.2em}
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{violet}\textbf{MedTriage AI} --- Système Multi-Agent de Triage Médical}
-\fancyhead[R]{\small\color{aubergine!75}\leftmark}
-\fancyfoot[C]{\small\color{aubergine}\thepage}
+\fancyhead[L]{\footnotesize\color{violet}\textbf{MedTriage AI} --- Système Multi-Agent de Triage Médical}
+\fancyhead[R]{\footnotesize\color{aubergine!75}\leftmark}
+\fancyfoot[C]{\footnotesize\color{aubergine}\thepage}
 \renewcommand{\headrule}{{\color{lilas}\hrule width\headwidth height 0.6pt}}
 
 % ----- Encadrés ------------------------------------------------------
 \newtcolorbox{aretenir}[1][À retenir]{colback=lavande, colframe=violet, arc=3pt,
-  boxrule=0.8pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
-  title={#1}, fonttitle=\bfseries, coltitle=white, colbacktitle=violet}
+  boxrule=0.8pt, left=7pt, right=7pt, top=5pt, bottom=5pt,
+  title={#1}, fonttitle=\bfseries\small, coltitle=white, colbacktitle=violet,
+  fontupper=\small}
 
 \newtcolorbox{attention}[1][Contrainte structurelle des données]{colback=white, colframe=aubergine, arc=3pt,
-  boxrule=0.9pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
-  title={#1}, fonttitle=\bfseries, coltitle=white, colbacktitle=aubergine}
+  boxrule=0.9pt, left=7pt, right=7pt, top=5pt, bottom=5pt,
+  title={#1}, fonttitle=\bfseries\small, coltitle=white, colbacktitle=aubergine,
+  fontupper=\small}
 
 \begin{document}
 
@@ -86,28 +88,29 @@
 \begin{titlepage}
 \thispagestyle{empty}
 \begin{tikzpicture}[remember picture,overlay]
-  \fill[aubergine] (current page.north west) rectangle ([yshift=-8.6cm]current page.north east);
-  \fill[violet] ([yshift=-8.6cm]current page.north west) rectangle ([yshift=-8.95cm]current page.north east);
+  \fill[aubergine] (current page.north west) rectangle ([yshift=-8.0cm]current page.north east);
+  \fill[violet] ([yshift=-8.0cm]current page.north west) rectangle ([yshift=-8.35cm]current page.north east);
 \end{tikzpicture}
-\vspace*{2.0cm}
-{\color{white}\fontsize{28}{34}\selectfont\bfseries Système Multi-Agent\\de Triage Médical\par}
-\vspace{0.55cm}
-{\color{lilas}\Large\bfseries MedTriage AI --- Rapport Technique Final\par}
-\vspace{1.7cm}
+\vspace*{1.6cm}
+{\color{white}\fontsize{26}{32}\selectfont\bfseries Système Multi-Agent\\de Triage Médical\par}
+\vspace{0.45cm}
+{\color{lilas}\fontsize{15}{19}\selectfont\bfseries MedTriage AI --- Rapport Technique Final\par}
+\vspace{1.4cm}
 
-\begin{tcolorbox}[colback=white, colframe=aubergine, arc=4pt, boxrule=1.8pt,
-  width=\linewidth, left=8pt, right=8pt, top=9pt, bottom=9pt,
-  title={\large\textbf{Dépôt GitHub du Projet (Code source, Modèles entraînés \& Démonstration)}},
+\begin{tcolorbox}[colback=white, colframe=aubergine, arc=4pt, boxrule=1.6pt,
+  width=\linewidth, left=7pt, right=7pt, top=8pt, bottom=8pt,
+  title={\normalsize\textbf{Dépôt GitHub du Projet (Code source, Modèles entraînés \& Démonstration)}},
   coltitle=white, colbacktitle=aubergine]
 \centering
-{\fontsize{10}{13}\selectfont\bfseries
+{\fontsize{9.5}{12}\selectfont\bfseries
 \href{https://github.com/hyb0hb/-Syst-me-Multi-Agent-de-Triage-M-dical/tree/main}{\color{aubergine}https://github.com/hyb0hb/-Syst-me-Multi-Agent-de-Triage-M-dical/tree/main}}
 \end{tcolorbox}
 
-\vspace{0.35cm}
-\begin{tcolorbox}[colback=lavande, colframe=lilas, arc=4pt, boxrule=1pt, width=\linewidth]
-\textbf{\large\color{aubergine} Projet Académique --- Intelligence Artificielle Appliquée}\\[0.2cm]
-{\normalsize Système multi-agent de triage hospitalier combinant vision par ordinateur
+\vspace{0.3cm}
+\begin{tcolorbox}[colback=lavande, colframe=lilas, arc=4pt, boxrule=1pt, width=\linewidth,
+  left=8pt, right=8pt, top=7pt, bottom=7pt]
+\textbf{\normalsize\color{aubergine} Projet Académique --- Intelligence Artificielle Appliquée}\\[0.15cm]
+{\small Système multi-agent de triage hospitalier combinant vision par ordinateur
 (\textbf{CNN MobileNetV2} par Transfer Learning sur radiographies thoraciques),
 analyse du risque neuro-vasculaire tabulaire (\textbf{Random Forest} régularisé à 700 arbres)
 et consensus décisionnel (\textbf{Régression Logistique L2} entraînée en Out-Of-Fold avec règle de sécurité clinique).
@@ -115,20 +118,15 @@ Pipeline complet validé expérimentalement et exposé via API FastAPI, interfac
 \end{tcolorbox}
 
 \vfill
-{\color{aubergine}\large\bfseries Groupe : 4\par}
-\vspace{0.15cm}
-{\color{aubergine}\large\bfseries Réalisé par :\par}
-\vspace{0.15cm}
-{\color{aubergine}\large\bfseries Hiba HAMBLI \quad\&\quad Ziad MERAIHI \quad\&\quad Idis KESSOUR\par}
-\vspace{0.45cm}
-{\color{violet}\large\bfseries Sous la direction de :\par}
-\vspace{0.15cm}
-{\color{violet}\large\bfseries Dr. / Pr. Sid Ahmed BOUDAOUD\par}
-\vspace{0.45cm}
-{\color{aubergine!80}\normalsize Module : Systèmes Multi-Agents \& Aide à la Décision\par}
-\vspace{0.15cm}
-{\color{violet}\small Année universitaire 2026--2027 \quad|\quad \today\par}
-\vspace{0.25cm}
+{\color{aubergine}\normalsize\bfseries Groupe : 4\par}
+\vspace{0.1cm}
+{\color{aubergine}\normalsize\bfseries Réalisé par : Hiba HAMBLI \quad\&\quad Ziad MERAIHI \quad\&\quad Idis KESSOUR\par}
+\vspace{0.35cm}
+{\color{violet}\normalsize\bfseries Sous la direction de : Dr. / Pr. Sid Ahmed BOUDAOUD\par}
+\vspace{0.35cm}
+{\color{aubergine!80}\small Module : Systèmes Multi-Agents \& Aide à la Décision\par}
+\vspace{0.1cm}
+{\color{violet}\footnotesize Année universitaire 2026--2027 \quad|\quad \today\par}
 \end{titlepage}
 
 % =====================================================================
@@ -146,29 +144,27 @@ Pipeline complet validé expérimentalement et exposé via API FastAPI, interfac
 
 Dans un Service d'Accueil des Urgences (SAU), le \textbf{triage médical} consiste à évaluer
 rapidement la gravité d'un patient dès son admission afin d'ordonner sa prise en charge selon des
-échelles cliniques standardisées telles que le \emph{Manchester Triage System} (MTS) ou
-l'\emph{Emergency Severity Index} (ESI). Automatiser une aide décisionnelle au triage soulève un
-verrou méthodologique majeur : le système doit exploiter conjointement deux modalités de nature
+échelles standardisées telles que le \emph{Manchester Triage System} (MTS) ou
+l'\emph{Emergency Severity Index} (ESI). Automatiser une aide décisionnelle au triage soulève une
+difficulté informatique majeure : le système doit exploiter conjointement deux modalités de nature
 opposée :
 \begin{itemize}
   \item \textbf{Imagerie médicale non structurée :} une radiographie thoracique (tenseur RGB de
-  dimensions $224 \times 224 \times 3$), permettant de dépister des opacités alvéolaires évocatrices
+  taille $224 \times 224 \times 3$), permettant de dépister des opacités alvéolaires évocatrices
   d'une \textbf{pneumonie}.
   \item \textbf{Données cliniques structurées :} un dossier patient tabulaire composé de 10 attributs
-  numériques, binaires et catégoriels (âge, glycémie moyenne, Indice de Masse Corporelle,
-  antécédents d'hypertension et de cardiopathie, caractéristiques socio-démographiques), permettant
-  d'estimer un terrain à risque d'\textbf{Accident Vasculaire Cérébral (AVC)}.
+  numériques, binaires et catégoriels (âge, glycémie moyenne, IMC, antécédents d'hypertension et de
+  cardiopathie, variables socio-démographiques), permettant d'estimer un terrain à risque d'\textbf{AVC}.
 \end{itemize}
 
-Concaténer directement des pixels et un vecteur de 10 colonnes dans un modèle unique engendre une
-domination dimensionnelle de l'image sur le signal clinique tabulaire et empêche de traiter
-séparément les déséquilibres de classes propres à chaque base biomédicale.
+Concaténer directement des pixels et un vecteur de 10 colonnes dans un classifieur unique engendre
+une domination dimensionnelle de l'image sur le tabulaire et empêche de traiter séparément les
+déséquilibres propres à chaque base.
 
 \subsection{Justification de l'architecture multi-agent (MedTriage AI)}
 
-Pour résoudre cette hétérogénéité, nous avons conçu \textbf{MedTriage AI} comme un
-\textbf{Système Multi-Agent (SMA)} hiérarchique reposant sur deux inférences spécialisées parallèles
-suivies d'un arbitrage central (figure~\ref{fig:archi}) :
+Nous avons conçu \textbf{MedTriage AI} comme un \textbf{Système Multi-Agent (SMA)} hiérarchique
+reposant sur deux inférences spécialisées parallèles suivies d'un arbitrage central (figure~\ref{fig:archi}) :
 \begin{enumerate}
   \item \textbf{Agent 1 --- Vision (CNN MobileNetV2) :} exploite le \emph{Transfer Learning} et le
   \emph{fine-tuning} sur la radiographie thoracique seule et retourne un score de suspicion de
@@ -177,34 +173,35 @@ suivies d'un arbitrage central (figure~\ref{fig:archi}) :
   pipeline \emph{scikit-learn} sans fuite et retourne un score de risque d'AVC $P_{\text{clin}} \in [0 ; 1]$.
   \item \textbf{Agent 3 --- Superviseur de Consensus (Régression Logistique L2 + Règle SAU) :}
   reçoit exclusivement le couple $(P_{\text{img}}, P_{\text{clin}})$, calcule un score composite par
-  \emph{late stacking} Out-Of-Fold (OOF), applique un alignement monotone de seuil et une règle de
-  précaution ($\max$), puis prononce l'orientation finale en trois paliers : \textbf{URGENT}
-  ($\ge 0{,}70$), \textbf{À SURVEILLER} ($[0{,}40 ; 0{,}70[$) ou \textbf{NON URGENT} ($< 0{,}40$).
+  \emph{late stacking} Out-Of-Fold (OOF), applique un alignement de seuil et une règle de
+  précaution ($\max$), puis prononce l'orientation finale : \textbf{URGENT} ($\ge 0{,}70$),
+  \textbf{À SURVEILLER} ($[0{,}40 ; 0{,}70[$) ou \textbf{NON URGENT} ($< 0{,}40$).
 \end{enumerate}
 
-Cette architecture modulaire garantit quatre propriétés essentielles : (i) \textbf{spécialisation
-algorithmique} (convolutions pour l'invariance spatiale des clichés, forêt aléatoire pour les
-interactions non linéaires tabulaires, régression linéaire $L_2$ interprétable pour la fusion),
-(ii) \textbf{gestion découplée des déséquilibres}, (iii) \textbf{explicabilité par filière} (on
-identifie immédiatement si l'alerte provient du poumon, du risque neuro-vasculaire ou des deux), et
-(iv) \textbf{maintenabilité logicielle} complète (tableau~\ref{tab:repo-archi}).
+Cette décomposition assure : (i) une spécialisation algorithmique par modalité (CNN pour
+l'invariance spatiale, forêt d'arbres pour les interactions tabulaires non linéaires, logit $L_2$
+interprétable pour la fusion), (ii) le découplage des déséquilibres de classes, (iii) une
+explicabilité directe par filière, et (iv) une implémentation logicielle modulaire complète
+(\texttt{agent\_image/}, \texttt{agent\_clinique/}, \texttt{agent\_decision/}, API REST FastAPI
+\texttt{backend/}, interface web \texttt{static/}, démonstrateur CLI \texttt{demo.py} et
+\textbf{23/23 tests} automatisés validés dans \texttt{tests/test\_system.py}).
 
 \begin{figure}[htbp]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[>=Stealth, font=\small,
-  box/.style={rounded corners=5pt, draw=violet, fill=lavande, minimum height=1.15cm, minimum width=2.7cm, align=center},
+  box/.style={rounded corners=5pt, draw=violet, fill=lavande, minimum height=1.1cm, minimum width=2.65cm, align=center},
   agent/.style={box, fill=violet, draw=aubergine, text=white},
-  dec/.style={box, fill=aubergine, draw=aubergine, text=white, minimum height=1.8cm, text width=3.15cm},
-  lvl/.style={box, minimum width=3.3cm, minimum height=0.85cm}]
+  dec/.style={box, fill=aubergine, draw=aubergine, text=white, minimum height=1.7cm, text width=3.1cm},
+  lvl/.style={box, minimum width=3.2cm, minimum height=0.8cm}]
   \node[box] (rx) {Radiographie\\thoracique\\($224\times 224\times 3$)};
-  \node[agent, right=0.85cm of rx] (a1) {\textbf{Agent 1}\\CNN MobileNetV2};
-  \node[box, below=1.45cm of rx] (dc) {Dossier clinique\\tabulaire\\(10 descripteurs)};
-  \node[agent, right=0.85cm of dc] (a2) {\textbf{Agent 2}\\Random Forest (700)};
-  \node[dec] (a3) at ($(a1.east)!0.5!(a2.east)+(3.25cm,0)$) {\textbf{Agent 3}\\Logit L2 + Align.\\+ Règle $\max$ SAU};
-  \node[lvl, fill=green!25, draw=green!50!black, right=1.0cm of a3, yshift=1.25cm] (n1) {\textbf{NON URGENT} ($< 0{,}40$)};
-  \node[lvl, fill=orange!30, draw=orange!70!black, right=1.0cm of a3] (n2) {\textbf{À SURVEILLER} ($[0{,}40;\, 0{,}70[$)};
-  \node[lvl, fill=red!25, draw=red!60!black, right=1.0cm of a3, yshift=-1.25cm] (n3) {\textbf{URGENT} ($\ge 0{,}70$)};
+  \node[agent, right=0.8cm of rx] (a1) {\textbf{Agent 1}\\CNN MobileNetV2};
+  \node[box, below=1.35cm of rx] (dc) {Dossier clinique\\tabulaire\\(10 descripteurs)};
+  \node[agent, right=0.8cm of dc] (a2) {\textbf{Agent 2}\\Random Forest (700)};
+  \node[dec] (a3) at ($(a1.east)!0.5!(a2.east)+(3.15cm,0)$) {\textbf{Agent 3}\\Logit L2 + Align.\\+ Règle $\max$ SAU};
+  \node[lvl, fill=green!25, draw=green!50!black, right=0.95cm of a3, yshift=1.15cm] (n1) {\textbf{NON URGENT} ($< 0{,}40$)};
+  \node[lvl, fill=orange!30, draw=orange!70!black, right=0.95cm of a3] (n2) {\textbf{À SURVEILLER} ($[0{,}40;\, 0{,}70[$)};
+  \node[lvl, fill=red!25, draw=red!60!black, right=0.95cm of a3, yshift=-1.15cm] (n3) {\textbf{URGENT} ($\ge 0{,}70$)};
   \draw[->, thick, violet] (rx)--(a1);
   \draw[->, thick, violet] (dc)--(a2);
   \draw[->, thick, violet] (a1.east) -| node[pos=0.25, above]{$P_{\text{img}}$} (a3.north);
@@ -217,41 +214,24 @@ identifie immédiatement si l'alerte provient du poumon, du risque neuro-vascula
 \label{fig:archi}
 \end{figure}
 
-\begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
-\begin{tabular}{p{3.9cm}p{10.6cm}}
-\toprule
-\rowcolor{lavande}\textbf{Module du dépôt} & \textbf{Rôle dans l'architecture et livrables vérifiés} \\
-\midrule
-\texttt{agent\_image/} & Entraînement (\texttt{train\_cnn.py}), modèle \texttt{model\_cnn.keras} (20,88\,Mo) et \texttt{metrics.json}. \\
-\texttt{agent\_clinique/} & Pipeline (\texttt{train\_rf.py}), modèle \texttt{model\_rf.joblib} (2,31\,Mo) et \texttt{metrics.json}. \\
-\texttt{agent\_decision/} & Méta-modèle OOF (\texttt{train\_decision.py}), \texttt{model\_lr.joblib} (879\,o) et \texttt{metrics.json}. \\
-\texttt{backend/} \& \texttt{server.py} & API REST FastAPI modulaire (\texttt{/api/triage}, \texttt{/api/presets}, \texttt{/api/metrics}, \texttt{/api/history}), validation physiologique stricte (HTTP 422) et préchauffage mémoire. \\
-\texttt{static/} \& \texttt{demo.py} & Interface web interactive synchronisée sur les JSON et démonstrateur CLI autonome. \\
-\texttt{tests/test\_system.py} & Suite automatisée de \textbf{23 tests} unitaires et d'intégration (23/23 validés). \\
-\bottomrule
-\end{tabular}
-\caption{Organisation logicielle du dépôt GitHub sur la branche \texttt{main}.}
-\label{tab:repo-archi}
-\end{table}
-
 \subsection{Jeux de données sources et contrainte d'appariement}
 
-Le projet s'appuie sur les deux bases biomédicales publiques Kaggle du cahier des charges
+Le projet s'appuie sur les deux bases publiques Kaggle du cahier des charges
 (tableau~\ref{tab:datasets-intro}) :
 \href{https://www.kaggle.com/paultimothymooney/chest-xray-pneumonia}{\emph{Chest X-Ray Images (Pneumonia)}}
 et \href{https://www.kaggle.com/fedesoriano/stroke-prediction-dataset}{\emph{Stroke Prediction Dataset}}.
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
-\begin{tabular}{p{3.6cm}p{1.9cm}p{3.3cm}p{5.4cm}}
+\centering\footnotesize\arrayrulecolor{violet}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{p{3.9cm}p{2.0cm}p{3.5cm}p{6.0cm}}
 \toprule
 \rowcolor{lavande}\textbf{Dataset (Kaggle)} & \textbf{Volume} & \textbf{Population \& Classes} & \textbf{Protocole de découpage} \\
 \midrule
 \emph{Chest X-Ray Images (Pneumonia)} (Kermany et al., 2018) & 5\,856 clichés RGB & Enfants de 1 à 5 ans : \texttt{NORMAL} vs \texttt{PNEUMONIA} & Agent 1 : \texttt{train} (5\,216) scindé 80/20 pour train/val ; \texttt{test} indépendant (624) gelé \\
 \emph{Stroke Prediction Dataset} (Fedesoriano, 2021) & 5\,110 dossiers & Population adulte : 249 AVC (4,87\,\%) / 4\,861 témoins & Agent 2 : découpage stratifié 80/20 en train (4\,088, 199 AVC) et test (1\,022, 50 AVC) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Synthèse des deux jeux de données publics et de leur partitionnement.}
 \label{tab:datasets-intro}
 \end{table}
@@ -264,7 +244,6 @@ synthétiques combinant les sorties des Agents 1 et 2. MedTriage AI constitue ai
 académique validant une architecture décisionnelle multi-agent, et non un dispositif médical certifié.
 \end{attention}
 
-\newpage
 % =====================================================================
 % SECTION 2 : AGENT 1 (CNN)
 % =====================================================================
@@ -274,23 +253,17 @@ académique validant une architecture décisionnelle multi-agent, et non un disp
 
 L'Agent 1 (\texttt{agent\_image/train\_cnn.py}) estime la probabilité $P_{\text{img}} \in [0 ; 1]$ de
 pneumonie à partir d'une radiographie thoracique isolée. Sa conception répond à trois contraintes :
-\begin{enumerate}
-  \item \textbf{Volume modéré pour du Deep Learning :} avec 5\,216 clichés d'apprentissage, entraîner
-  un réseau convolutif profond depuis des poids aléatoires provoquerait un surapprentissage rapide ;
-  nous adoptons le \textbf{Transfer Learning} sur MobileNetV2 pré-entraîné sur ImageNet.
-  \item \textbf{Déséquilibre de classe :} la classe \texttt{PNEUMONIA} représente $74{,}3\,\%$ de
-  \texttt{train} (3\,875 clichés contre 1\,341 \texttt{NORMAL}). Une fonction de perte non pondérée
-  biaiseraît le classifieur vers la classe majoritaire.
-  \item \textbf{Validation Kaggle insuffisante :} le répertoire \texttt{val/} d'origine ne compte
-  que 16 images (8 normales et 8 pneumonies), rendant impossible le suivi statistique de
-  l'\texttt{EarlyStopping}. Le script prélève donc $20\,\%$ du dossier \texttt{train/} (\texttt{seed=42})
-  pour la validation interne tout en gardant \texttt{test/} ($N = 624$) strictement isolé jusqu'à
-  l'évaluation finale (tableau~\ref{tab:agent1-split}).
-\end{enumerate}
+(1) un volume de 5\,216 images d'entraînement insuffisant pour entraîner un réseau convolutif profond
+depuis zéro sans surapprentissage, justifiant le \textbf{Transfer Learning} sur MobileNetV2 pré-entraîné
+sur ImageNet ; (2) un déséquilibre de classe ($74{,}3\,\%$ de \texttt{PNEUMONIA} dans \texttt{train}) ;
+et (3) un dossier \texttt{val/} Kaggle réduit à 16 images (8/8), impropre au suivi statistique de
+l'\texttt{EarlyStopping}. Le script prélève donc $20\,\%$ du dossier \texttt{train/} (\texttt{seed=42})
+pour la validation interne tout en gardant \texttt{test/} ($N = 624$) strictement isolé jusqu'à
+l'évaluation finale (tableau~\ref{tab:agent1-split}).
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
-\begin{tabular}{lcccp{5.6cm}}
+\centering\footnotesize\arrayrulecolor{violet}
+\begin{tabular}{lcccp{5.8cm}}
 \toprule
 \rowcolor{lavande}\textbf{Partition} & \textbf{NORMAL (0)} & \textbf{PNEUMONIA (1)} & \textbf{Total} & \textbf{Rôle effectif dans \texttt{train\_cnn.py}} \\
 \midrule
@@ -306,19 +279,18 @@ pneumonie à partir d'une radiographie thoracique isolée. Sa conception répond
 
 \subsection{Architecture MobileNetV2, formulation et entraînement en deux phases}
 
-Le réseau neuronal (figure~\ref{fig:agent1-pipeline}, tableau~\ref{tab:agent1-archi}) repose sur
+Le modèle (figure~\ref{fig:agent1-pipeline}, tableau~\ref{tab:agent1-archi}) repose sur
 \textbf{MobileNetV2} (convolutions séparables en profondeur offrant un compromis favorable entre
-capacité de représentation et latence d'inférence sur CPU, pour $20{,}88\text{\,Mo}$ sur disque).
-Le prétraitement \texttt{Rescaling} ramenant les pixels de $[0 ; 255]$ vers $[-1 ; 1]$ est intégré
-directement dans le graphe sauvegardé (\texttt{model\_cnn.keras}). L'augmentation de données reste
-anatomiquement contrainte : aucun retournement horizontal n'est appliqué afin de préserver la
-latéralité gauche du cœur sur les clichés thoraciques.
+capacité de représentation et rapidité d'inférence CPU, pour $20{,}88\text{\,Mo}$ sur disque).
+Le prétraitement \texttt{Rescaling} ramenant les pixels de $[0 ; 255]$ vers $[-1 ; 1]$ est embarqué
+dans le graphe sauvegardé (\texttt{model\_cnn.keras}). L'augmentation reste anatomiquement contrainte :
+aucun retournement horizontal n'est appliqué afin de préserver la latéralité gauche du cœur.
 
 \begin{figure}[htbp]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[>=Stealth, font=\small,
-  n/.style={rounded corners=5pt, draw=violet, fill=lavande, text width=2.55cm, minimum height=1.65cm, align=center},
+  n/.style={rounded corners=5pt, draw=violet, fill=lavande, text width=2.6cm, minimum height=1.55cm, align=center},
   f/.style={n, fill=aubergine, draw=aubergine, text=white}]
   \node[n] (a) {Radio RGB\\$224 \times 224 \times 3$\\pixels $[0 ; 255]$};
   \node[n, right=0.5cm of a] (b) {Augmentation\\Rotation, Zoom,\\Contraste (train)};
@@ -332,8 +304,9 @@ latéralité gauche du cœur sur les clichés thoraciques.
 \end{figure}
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
-\begin{tabular}{p{2.9cm}p{5.5cm}p{6.0cm}}
+\centering\footnotesize\arrayrulecolor{violet}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{p{2.9cm}p{5.8cm}p{6.5cm}}
 \toprule
 \rowcolor{lavande}\textbf{Composant} & \textbf{Configuration (\texttt{train\_cnn.py})} & \textbf{Justification technique} \\
 \midrule
@@ -341,9 +314,9 @@ Augmentation & \texttt{RandomRotation(0.05)}, \texttt{RandomZoom(0.1)}, \texttt{
 Normalisation & \texttt{Rescaling(1.0/127.5, offset=-1)} & Ramène $[0 ; 255] \to [-1 ; 1]$ dans le graphe sauvegardé \\
 Backbone & \texttt{MobileNetV2(include\_top=False, weights="imagenet")}, \texttt{training=False} & Préserve les statistiques de \texttt{BatchNormalization} apprises sur ImageNet durant les deux phases \\
 Tête & \texttt{GlobalAveragePooling2D} + \texttt{Dropout(0.3)} + \texttt{Dense(1, sigmoid)} & Réduit le nombre de paramètres par rapport à un \texttt{Flatten} et régularise la sortie dans $[0 ; 1]$ \\
-Phase 1 / Phase 2 & Tête seule (Adam $10^{-3}$, 5 ép.) $\to$ 30 dernières couches (Adam $10^{-5}$, 5 ép.) & Stabilise la tête aléatoire avant d'adapter les filtres sémantiques profonds sans détruire les filtres bas niveau \\
+Phase 1 / Phase 2 & Tête seule (Adam $10^{-3}$, 5 ép.) $\to$ 30 dernières couches (Adam $10^{-5}$, 5 ép.) & Stabilise la tête aléatoire avant d'adapter les filtres profonds sans détruire les primitives ImageNet \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Configuration architecturale et stratégie d'apprentissage en deux phases de l'Agent 1.}
 \label{tab:agent1-archi}
 \end{table}
@@ -370,24 +343,25 @@ tableau~\ref{tab:agent1-metrics}.
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  cell/.style={rounded corners=3pt, text width=4.3cm, minimum height=2.0cm, align=center, inner sep=6pt, draw=white, line width=2pt, font=\small},
-  hdr/.style={font=\small\bfseries, color=aubergine, align=center},
-  rowhdr/.style={font=\small\bfseries, color=aubergine, align=right}]
-  \node[cell, fill=green!22] (a) {\textbf{\Large 152}\\[2pt]Vrais Négatifs (VN)\\[2pt]{\footnotesize Spécificité $= 65{,}0\,\%$}};
-  \node[cell, fill=orange!30, right=4pt of a] (b) {\textbf{\Large 82}\\[2pt]Faux Positifs (FP)\\[2pt]{\footnotesize $35{,}0\,\%$ des clichés sains}};
-  \node[cell, fill=red!25, below=4pt of a] (c) {\textbf{\Large 6}\\[2pt]Faux Négatifs (FN)\\[2pt]{\footnotesize $1{,}5\,\%$ manqués}};
-  \node[cell, fill=violet, text=white, right=4pt of c] (d) {\textbf{\Large 384}\\[2pt]Vrais Positifs (TP)\\[2pt]{\footnotesize Rappel $= 98{,}5\,\%$}};
-  \node[hdr, above=6pt of a] {Prédit : NORMAL ($< 0{,}50$)};
-  \node[hdr, above=6pt of b] {Prédit : PNEUMONIA ($\ge 0{,}50$)};
-  \node[rowhdr, left=10pt of a] {Réel : NORMAL ($234$)};
-  \node[rowhdr, left=10pt of c] {Réel : PNEUMONIA ($390$)};
+  cell/.style={rounded corners=3pt, text width=4.3cm, minimum height=1.8cm, align=center, inner sep=5pt, draw=white, line width=2pt, font=\footnotesize},
+  hdr/.style={font=\footnotesize\bfseries, color=aubergine, align=center},
+  rowhdr/.style={font=\footnotesize\bfseries, color=aubergine, align=right}]
+  \node[cell, fill=green!22] (a) {\textbf{\large 152}\\[1pt]Vrais Négatifs (VN)\\[1pt]{\scriptsize Spécificité $= 65{,}0\,\%$}};
+  \node[cell, fill=orange!30, right=4pt of a] (b) {\textbf{\large 82}\\[1pt]Faux Positifs (FP)\\[1pt]{\scriptsize $35{,}0\,\%$ des clichés sains}};
+  \node[cell, fill=red!25, below=4pt of a] (c) {\textbf{\large 6}\\[1pt]Faux Négatifs (FN)\\[1pt]{\scriptsize $1{,}5\,\%$ manqués}};
+  \node[cell, fill=violet, text=white, right=4pt of c] (d) {\textbf{\large 384}\\[1pt]Vrais Positifs (TP)\\[1pt]{\scriptsize Rappel $= 98{,}5\,\%$}};
+  \node[hdr, above=5pt of a] {Prédit : NORMAL ($< 0{,}50$)};
+  \node[hdr, above=5pt of b] {Prédit : PNEUMONIA ($\ge 0{,}50$)};
+  \node[rowhdr, left=8pt of a] {Réel : NORMAL ($234$)};
+  \node[rowhdr, left=8pt of c] {Réel : PNEUMONIA ($390$)};
 \end{tikzpicture}
 \caption{Matrice de confusion de l'Agent 1 sur les 624 radiographies de test au seuil $0{,}50$.}
 \label{fig:agent1-cm}
 \end{figure}
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
+\centering\footnotesize\arrayrulecolor{violet}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
 \rowcolor{lavande}\textbf{Classe / Indicateur} & \textbf{Précision} & \textbf{Rappel} & \textbf{Score $F_1$} & \textbf{Support / Lecture} \\
@@ -400,7 +374,7 @@ Macro avg / Weighted avg & 89,3\,\% / 87,6\,\% & 81,7\,\% / 85,9\,\% & 83,6\,\% 
 \textbf{ROC-AUC / PR-AUC} & \multicolumn{3}{c}{\textbf{0,965} (\texttt{0,9647}) \quad/\quad \textbf{0,974} (\texttt{0,9736})} & PR-AUC hasard $= 0{,}625$ \\
 \textbf{Rapports de vraisemblance} & \multicolumn{3}{c}{$\text{LR}^+ = 2{,}81$ \quad/\quad $\text{LR}^- = 0{,}024$} & Très forte valeur d'exclusion si NORMAL \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Performances certifiées de l'Agent 1 sur le jeu de test Kaggle ($N = 624$).}
 \label{tab:agent1-metrics}
 \end{table}
@@ -421,7 +395,7 @@ $65{,}0\,\%$ constants). Sur le banc d'évaluation de l'Agent 3, cette spécific
 $29{,}8\,\%$ de clichés sains atteignant $P_{\text{img}} \ge 0{,}70$ dans le quadrant sain \texttt{Q00}.
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
+\centering\footnotesize\arrayrulecolor{violet}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lcc|ccc}
 \toprule
@@ -454,7 +428,6 @@ VPN (152/158) & 96,2\,\% & 92,0\,\% -- 98,3\,\% & 5,0\,\% & 12,9\,\% & 99,9\,\% 
 \end{itemize}
 \end{attention}
 
-\newpage
 % =====================================================================
 % SECTION 3 : AGENT 2 (RANDOM FOREST)
 % =====================================================================
@@ -470,9 +443,9 @@ canonique 80/20 (\texttt{random\_state=42}) isole dès l'origine un jeu d'entra�
 ($N = 1\,022$, \textbf{50 AVC} soit $4{,}89\,\%$, 31 IMC manquants), avec zéro patient commun.
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
+\centering\footnotesize\arrayrulecolor{violet}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{p{3.1cm}p{2.1cm}p{5.8cm}p{3.6cm}}
+\begin{tabular}{p{3.3cm}p{2.2cm}p{5.9cm}p{3.8cm}}
 \toprule
 \rowcolor{lavande}\textbf{Variable brute} & \textbf{Type} & \textbf{Signification clinique} & \textbf{Distribution ($N = 5\,110$)} \\
 \midrule
@@ -489,20 +462,12 @@ canonique 80/20 (\texttt{random\_state=42}) isole dès l'origine un jeu d'entra�
 \label{tab:agent2-features}
 \end{table}
 
-Cinq contraintes structurent cet apprentissage :
-\begin{enumerate}
-  \item \textbf{Déséquilibre sévère :} seuls $4{,}87\,\%$ des dossiers sont positifs ; un classifieur
-  naïf obtiendrait $95{,}1\,\%$ d'exactitude pour $0\,\%$ de rappel, et la loi de Bayes comprime la
-  précision dès que l'on augmente la sensibilité.
-  \item \textbf{Asymétrie clinique :} manquer un AVC en phase aiguë prive le patient de la fenêtre de
-  thrombolyse ($< 4\text{h}30$), justifiant la priorité donnée au rappel.
-  \item \textbf{Zone morte décisionnelle :} si le seuil optimal clinique ($0{,}65$) diffère du seuil
-  \texttt{URGENT} du superviseur ($0{,}70$), la plage $[0{,}65 ; 0{,}70[$ rétrograde des patients critiques.
-  \item \textbf{Distorsion liée à la pondération :} \texttt{class\_weight="balanced\_subsample"}
-  compense le ratio $1 : 19{,}5$ et décale les scores vers le haut, exigeant un seuillage rigoureux.
-  \item \textbf{Surapprentissage potentiel sur 199 AVC :} une forêt non bridée mémoriserait le bruit
-  des 199 cas positifs d'entraînement.
-\end{enumerate}
+Cinq contraintes structurent cet apprentissage : (1) le déséquilibre sévère ($4{,}87\,\%$ d'AVC ;
+l'exactitude naïve de $95{,}1\,\%$ rate tous les malades et la loi de Bayes comprime la précision) ;
+(2) le coût vital asymétrique des faux négatifs face à la fenêtre de thrombolyse ($< 4\text{h}30$) ;
+(3) la zone morte $[0{,}65 ; 0{,}70[$ entre le seuil clinique optimal et le palier \texttt{URGENT} de
+l'Agent 3 ; (4) le décalage des scores induit par \texttt{class\_weight="balanced\_subsample"} ; et
+(5) le risque de mémorisation sur seulement 199 événements positifs en entraînement.
 
 \subsection{Pipeline sans fuite, ingénierie des variables et sélection du seuil OOF}
 
@@ -510,14 +475,14 @@ Le script encapsule l'intégralité du prétraitement et du classifieur dans un 
 \emph{scikit-learn} sérialisé dans \texttt{model\_rf.joblib} (figure~\ref{fig:pipeline},
 tableau~\ref{tab:agent2-prep}). Aucune statistique globale n'est estimée hors des plis d'entraînement,
 garantissant l'invariance stricte entre inférence par lot et requête patient unitaire. Aucun
-\texttt{StandardScaler} n'est appliqué car les arbres de décision partitionnent selon l'ordre monotone
-des seuils et sont mathématiquement invariants aux transformations affines.
+\texttt{StandardScaler} n'est appliqué car les arbres de décision sont mathématiquement invariants aux
+mises à l'échelle affines.
 
 \begin{figure}[htbp]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[>=Stealth, font=\small,
-  n/.style={rounded corners=5pt, draw=violet, fill=lavande, text width=2.55cm, minimum height=1.65cm, align=center},
+  n/.style={rounded corners=5pt, draw=violet, fill=lavande, text width=2.55cm, minimum height=1.55cm, align=center},
   f/.style={n, fill=aubergine, draw=aubergine, text=white}]
   \node[n] (a) {Dossier patient\\(10 variables\\brutes)};
   \node[n, right=0.5cm of a] (b) {\texttt{ColumnTransformer}\\10 col. $\to$ \textbf{25}\\features (zéro fuite)};
@@ -531,8 +496,9 @@ des seuils et sont mathématiquement invariants aux transformations affines.
 \end{figure}
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
-\begin{tabular}{p{2.3cm}p{4.3cm}cp{6.4cm}}
+\centering\footnotesize\arrayrulecolor{violet}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{p{2.3cm}p{4.6cm}cp{6.8cm}}
 \toprule
 \rowcolor{lavande}\textbf{Branche} & \textbf{Transformateur scikit-learn} & \textbf{Nb} & \textbf{Variables générées (total = 25) \& justification} \\
 \midrule
@@ -541,7 +507,7 @@ des seuils et sont mathématiquement invariants aux transformations affines.
 \texttt{cardio} & \texttt{PolynomialFeatures(deg=2, interaction\_only=True)} & 6 & \texttt{age}, \texttt{hypertension}, \texttt{heart\_disease} + interactions $\text{age}\times\text{hta}$, $\text{age}\times\text{hd}$, $\text{hta}\times\text{hd}$ \\
 \texttt{cat} & \texttt{OneHotEncoder(handle\_unknown="ignore")} & 16 & Modalités binaires des 5 variables catégorielles \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Ingénierie des 25 variables préparées à l'intérieur du \texttt{ColumnTransformer} \texttt{pre}.}
 \label{tab:agent2-prep}
 \end{table}
@@ -557,27 +523,27 @@ l'interaction $\text{âge}\times\text{hypertension}$ (\textbf{4,22\,\%}).
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[font=\small]
+\begin{tikzpicture}[font=\footnotesize]
   \foreach \x in {0, 20, 40, 60} {
-    \draw[lilas!45] (\x*0.12, 0.3) -- (\x*0.12, 5.0);
-    \node[font=\scriptsize, aubergine] at (\x*0.12, 0.05) {\x\,\%};
+    \draw[lilas!45] (\x*0.115, 0.25) -- (\x*0.115, 4.4);
+    \node[font=\scriptsize, aubergine] at (\x*0.115, 0.02) {\x\,\%};
   }
-  \draw[aubergine, thick] (0, 0.3) -- (0, 5.0);
-  \draw[aubergine, thick] (0, 0.3) -- (8.8, 0.3);
-  \node[font=\small] at (4.4, -0.45) {Importance moyenne par réduction d'impureté dans les 700 arbres (\%)};
+  \draw[aubergine, thick] (0, 0.25) -- (0, 4.4);
+  \draw[aubergine, thick] (0, 0.25) -- (8.5, 0.25);
+  \node[font=\footnotesize] at (4.25, -0.4) {Importance moyenne par réduction d'impureté dans les 700 arbres (\%)};
   \foreach \y/\val/\lbl in {
-    0.65/1.44/{$\text{Âge} \times \text{cardiopathie}$},
-    1.25/1.94/{\texttt{ever\_married\_No}},
-    1.85/2.60/{\texttt{work\_type\_children}},
-    2.45/4.22/{$\text{Âge} \times \text{hypertension}$},
-    3.05/5.12/{\texttt{missingindicator\_bmi}},
-    3.65/5.88/{\texttt{bmi} (imputé)},
-    4.25/7.17/{\texttt{avg\_glucose\_level}},
-    4.85/64.17/{\texttt{age}}
+    0.55/1.44/{$\text{Âge} \times \text{cardiopathie}$},
+    1.05/1.94/{\texttt{ever\_married\_No}},
+    1.55/2.60/{\texttt{work\_type\_children}},
+    2.05/4.22/{$\text{Âge} \times \text{hypertension}$},
+    2.55/5.12/{\texttt{missingindicator\_bmi}},
+    3.05/5.88/{\texttt{bmi} (imputé)},
+    3.55/7.17/{\texttt{avg\_glucose\_level}},
+    4.05/64.17/{\texttt{age}}
   }{
-    \fill[violet!85, draw=aubergine] (0, \y-0.18) rectangle (\val*0.12, \y+0.18);
+    \fill[violet!85, draw=aubergine] (0, \y-0.16) rectangle (\val*0.115, \y+0.16);
     \node[anchor=east, font=\footnotesize] at (-0.15, \y) {\lbl};
-    \node[anchor=west, font=\scriptsize\bfseries, aubergine] at (\val*0.12+0.1, \y) {\val\,\%};
+    \node[anchor=west, font=\scriptsize\bfseries, aubergine] at (\val*0.115+0.1, \y) {\val\,\%};
   }
 \end{tikzpicture}
 \caption{Top 8 des variables discriminantes dans \texttt{model\_rf.joblib} (les 5 premières cumulent 86,56\,\%).}
@@ -592,7 +558,7 @@ monotone par morceaux :
 \begin{equation}
   \text{align}(P_{\text{clin}}) =
   \begin{cases}
-    P_{\text{clin}} & \text{si } P_{\text{clin}} < 0{,}65 \\[4pt]
+    P_{\text{clin}} & \text{si } P_{\text{clin}} < 0{,}65 \\[3pt]
     0{,}70 + \dfrac{1 - 0{,}70}{1 - 0{,}65}\left(P_{\text{clin}} - 0{,}65\right) & \text{si } P_{\text{clin}} \ge 0{,}65
   \end{cases}
 \end{equation}
@@ -602,12 +568,13 @@ monotone par morceaux :
 Six stratégies de pondération et de seuillage ont été comparées expérimentalement
 (tableau~\ref{tab:comparaison}). Le ROC-AUC reste remarquablement stable ($\in [0{,}841 ; 0{,}851]$) :
 le choix retenu privilégie un rappel supérieur à $60\,\%$ tout en réduisant nettement les faux
-positifs par rapport au seuil $0{,}50$ (98 contre 225). De plus, le tableau~\ref{tab:coherence}
-confirme la cohérence entre la validation croisée interne OOF et le test indépendant : aucun
-surapprentissage n'est observé.
+positifs par rapport au seuil $0{,}50$ (98 contre 225). De plus, entre la validation croisée 5-Fold OOF
+($\text{ROC-AUC} = 0{,}8452$, $\text{PR-AUC} = 0{,}2058$, $F_1 = 0{,}2805$) et le test indépendant
+($\text{ROC-AUC} = \mathbf{0{,}8512}$, $\text{PR-AUC} = \mathbf{0{,}2455}$, $F_1 = \mathbf{0{,}3464}$),
+aucune dégradation n'est observée, confirmant l'absence de surapprentissage.
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
+\centering\footnotesize\arrayrulecolor{violet}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
@@ -625,51 +592,36 @@ Seuil intermédiaire & 0,60 & 0,8459 & 21,2\,\% & 70,0\,\% & 0,326 & 130 \\
 \label{tab:comparaison}
 \end{table}
 
-\begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
-\begin{tabular}{lcc}
-\toprule
-\rowcolor{lavande}\textbf{Métrique} & \textbf{Validation croisée OOF ($N = 4\,088$)} & \textbf{Test indépendant ($N = 1\,022$)} \\
-\midrule
-ROC-AUC & 0,8452 & \textbf{0,8512} \\
-PR-AUC (aléatoire de référence : 0,049) & 0,2058 & \textbf{0,2455} \\
-Score $F_1$ au seuil gelé 0,65 & 0,2805 & \textbf{0,3464} \\
-\bottomrule
-\end{tabular}
-\caption{Généralisation de l'Agent 2 entre la validation croisée 5-Fold OOF et le test indépendant.}
-\label{tab:coherence}
-\end{table}
-
 Au seuil gelé de $0{,}65$, l'Agent 2 obtient une exactitude de \textbf{88,6\,\%}, un rappel AVC de
 \textbf{62,0\,\%} (31/50), une spécificité de \textbf{89,9\,\%} (874/972), une précision de
 \textbf{24,0\,\%} ($\approx 5\times$ la prévalence de $4{,}9\,\%$) et une VPN de \textbf{97,9\,\%}
-(figure~\ref{fig:confusion}). En détaillant selon les trois niveaux de \texttt{get\_clinical\_status}
-(tableau~\ref{tab:agent2-3tiers}), \textbf{11} des 19 AVC inférieurs à $0{,}65$ restent captés au
-palier modéré \texttt{À SURVEILLER} et seuls 8 restent sous $0{,}40$. La figure~\ref{fig:avantapres}
-chiffre l'apport du seuil OOF ($0{,}65$) par rapport à un seuil non aligné ($0{,}68$--$0{,}70$, rappel
-$36\text{--}40\,\%$) : 11 à 13 AVC supplémentaires interceptés pour environ 4 fausses alertes par AVC capté.
+(figure~\ref{fig:confusion}). Sur les 19 AVC inférieurs à $0{,}65$, \textbf{11} restent captés au
+palier modéré \texttt{À SURVEILLER} et seuls 8 sous $0{,}40$ (tableau~\ref{tab:agent2-3tiers}).
+La figure~\ref{fig:avantapres} chiffre l'apport du seuil OOF ($0{,}65$) par rapport à un seuil non
+aligné ($0{,}68$--$0{,}70$, rappel $36\text{--}40\,\%$) : 11 à 13 AVC supplémentaires interceptés
+pour environ 4 fausses alertes par AVC capté.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  cell/.style={rounded corners=3pt, text width=4.3cm, minimum height=2.0cm, align=center, inner sep=6pt, draw=white, line width=2pt, font=\small},
-  hdr/.style={font=\small\bfseries, color=aubergine, align=center},
-  rowhdr/.style={font=\small\bfseries, color=aubergine, align=right}]
-  \node[cell, fill=green!22] (a) {\textbf{\Large 874}\\[2pt]Vrais Négatifs (TN)\\[2pt]{\footnotesize Spécificité $= 89{,}9\,\%$}};
-  \node[cell, fill=orange!30, right=4pt of a] (b) {\textbf{\Large 98}\\[2pt]Faux Positifs (FP)\\[2pt]{\footnotesize Fausse alarme}};
-  \node[cell, fill=red!25, below=4pt of a] (c) {\textbf{\Large 19}\\[2pt]Faux Négatifs (FN)\\[2pt]{\footnotesize dont 11 À surveiller}};
-  \node[cell, fill=violet, text=white, right=4pt of c] (d) {\textbf{\Large 31}\\[2pt]Vrais Positifs (TP)\\[2pt]{\footnotesize Rappel $= 62{,}0\,\%$}};
-  \node[hdr, above=6pt of a] {Prédit : Non urgent ($< 0{,}65$)};
-  \node[hdr, above=6pt of b] {Prédit : Urgent ($\ge 0{,}65$)};
-  \node[rowhdr, left=10pt of a] {Réel : Sans AVC ($972$)};
-  \node[rowhdr, left=10pt of c] {Réel : Avec AVC ($50$)};
+  cell/.style={rounded corners=3pt, text width=4.3cm, minimum height=1.8cm, align=center, inner sep=5pt, draw=white, line width=2pt, font=\footnotesize},
+  hdr/.style={font=\footnotesize\bfseries, color=aubergine, align=center},
+  rowhdr/.style={font=\footnotesize\bfseries, color=aubergine, align=right}]
+  \node[cell, fill=green!22] (a) {\textbf{\large 874}\\[1pt]Vrais Négatifs (TN)\\[1pt]{\scriptsize Spécificité $= 89{,}9\,\%$}};
+  \node[cell, fill=orange!30, right=4pt of a] (b) {\textbf{\large 98}\\[1pt]Faux Positifs (FP)\\[1pt]{\scriptsize Fausse alarme}};
+  \node[cell, fill=red!25, below=4pt of a] (c) {\textbf{\large 19}\\[1pt]Faux Négatifs (FN)\\[1pt]{\scriptsize dont 11 À surveiller}};
+  \node[cell, fill=violet, text=white, right=4pt of c] (d) {\textbf{\large 31}\\[1pt]Vrais Positifs (TP)\\[1pt]{\scriptsize Rappel $= 62{,}0\,\%$}};
+  \node[hdr, above=5pt of a] {Prédit : Non urgent ($< 0{,}65$)};
+  \node[hdr, above=5pt of b] {Prédit : Urgent ($\ge 0{,}65$)};
+  \node[rowhdr, left=8pt of a] {Réel : Sans AVC ($972$)};
+  \node[rowhdr, left=8pt of c] {Réel : Avec AVC ($50$)};
 \end{tikzpicture}
 \caption{Matrice de confusion de l'Agent 2 sur les 1\,022 patients de test au seuil gelé $0{,}65$.}
 \label{fig:confusion}
 \end{figure}
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
+\centering\footnotesize\arrayrulecolor{violet}
 \begin{tabular}{lccc|c}
 \toprule
 \rowcolor{lavande}\textbf{Vérité terrain ($N = 1\,022$)} & \textbf{Faible ($< 0{,}40$)} & \textbf{Modéré ($[0{,}40 ; 0{,}65[$)} & \textbf{Élevé ($\ge 0{,}65$)} & \textbf{Total} \\
@@ -684,29 +636,29 @@ Avec AVC (\texttt{stroke=1}) & 8 (16,0\,\%) & 11 (22,0\,\%) & \textbf{31 (62,0\,
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[font=\small]
+\begin{tikzpicture}[font=\footnotesize]
   \foreach \y in {0, 25, 50, 75, 100} {
-    \draw[lilas!45] (0, \y*0.04) -- (9.6, \y*0.04);
-    \node[font=\scriptsize, anchor=east] at (-0.1, \y*0.04) {\y};
+    \draw[lilas!45] (0, \y*0.035) -- (9.4, \y*0.035);
+    \node[font=\scriptsize, anchor=east] at (-0.1, \y*0.035) {\y};
   }
-  \draw[aubergine, thick] (0,0) -- (9.6,0);
-  \draw[aubergine, thick] (0,0) -- (0,4.3);
-  \node[font=\small, rotate=90] at (-0.85, 2.15) {Nombre de patients};
+  \draw[aubergine, thick] (0,0) -- (9.4,0);
+  \draw[aubergine, thick] (0,0) -- (0,3.7);
+  \node[font=\footnotesize, rotate=90] at (-0.8, 1.85) {Patients};
   \foreach \x/\vA/\vB/\lbl in {
-    1.8/20/31/{AVC détectés (TP)},
-    4.8/30/19/{AVC manqués (FN)},
-    7.8/56/98/{Fausses alertes (FP)}
+    1.7/20/31/{AVC détectés (TP)},
+    4.7/30/19/{AVC manqués (FN)},
+    7.7/56/98/{Fausses alertes (FP)}
   }{
-    \fill[lilas, draw=violet!80] (\x-0.65, 0) rectangle (\x-0.05, \vA*0.04);
-    \node[above=1pt, font=\scriptsize] at (\x-0.35, \vA*0.04) {\vA};
-    \fill[aubergine, draw=aubergine] (\x+0.05, 0) rectangle (\x+0.65, \vB*0.04);
-    \node[above=1pt, font=\scriptsize\bfseries, aubergine] at (\x+0.35, \vB*0.04) {\vB};
-    \node[below=4pt, font=\small] at (\x, 0) {\lbl};
+    \fill[lilas, draw=violet!80] (\x-0.62, 0) rectangle (\x-0.04, \vA*0.035);
+    \node[above=1pt, font=\scriptsize] at (\x-0.33, \vA*0.035) {\vA};
+    \fill[aubergine, draw=aubergine] (\x+0.04, 0) rectangle (\x+0.62, \vB*0.035);
+    \node[above=1pt, font=\scriptsize\bfseries, aubergine] at (\x+0.33, \vB*0.035) {\vB};
+    \node[below=3pt, font=\footnotesize] at (\x, 0) {\lbl};
   }
-  \fill[lilas, draw=violet!80] (1.3, -1.0) rectangle (1.7, -0.8);
-  \node[anchor=west, font=\small] at (1.8, -0.9) {Seuil intermédiaire (0,68) : 40\,\% rappel};
-  \fill[aubergine] (6.1, -1.0) rectangle (6.5, -0.8);
-  \node[anchor=west, font=\small] at (6.6, -0.9) {Seuil OOF gelé (0,65) : 62\,\% rappel};
+  \fill[lilas, draw=violet!80] (1.1, -0.88) rectangle (1.5, -0.70);
+  \node[anchor=west, font=\footnotesize] at (1.6, -0.79) {Seuil intermédiaire (0,68) : 40\,\% rappel};
+  \fill[aubergine] (5.8, -0.88) rectangle (6.2, -0.70);
+  \node[anchor=west, font=\footnotesize] at (6.3, -0.79) {Seuil OOF gelé (0,65) : 62\,\% rappel};
 \end{tikzpicture}
 \caption{Impact du passage du seuil $0{,}68$ au seuil OOF $0{,}65$ sur les 1\,022 patients de test.}
 \label{fig:avantapres}
@@ -719,11 +671,11 @@ des valeurs prédictives selon $\pi$. Avec un Brier score de $0{,}1417$, une pen
 ordonnée à l'origine de $-2{,}4833$, le score issu de \texttt{class\_weight="balanced\_subsample"}
 constitue volontairement un \textbf{score ordinal de priorisation clinique} à interpréter relativement
 au seuil $0{,}65$, et non une probabilité actuarielle absolue (sans connaissance de la prévalence
-cible $\pi_{\text{SAU}}$ d'un établissement hospitalier, aucune re-calibration empirique sur Kaggle ne
-refléterait le risque réel d'un service d'urgences).
+cible $\pi_{\text{SAU}}$ d'un hôpital, aucune re-calibration empirique sur Kaggle ne refléterait le
+risque réel d'un service d'urgences).
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
+\centering\footnotesize\arrayrulecolor{violet}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lcc|ccc}
 \toprule
@@ -752,7 +704,6 @@ VPN (874/893) & 97,9\,\% & 96,7\,\% -- 98,6\,\% & 50,0\,\% & 86,0\,\% & 70,3\,\%
 \end{itemize}
 \end{attention}
 
-\newpage
 % =====================================================================
 % SECTION 4 : AGENT 3 (SUPERVISEUR ET CONSENSUS)
 % =====================================================================
@@ -777,8 +728,9 @@ le score composite $P_{\text{consensus}} = \sigma(z)$ :
 \end{equation}
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
-\begin{tabular}{lcp{8.8cm}}
+\centering\footnotesize\arrayrulecolor{violet}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcp{9.6cm}}
 \toprule
 \rowcolor{lavande}\textbf{Paramètre appris} & \textbf{Valeur exacte} & \textbf{Interprétation mathématique (rapport de cotes)} \\
 \midrule
@@ -787,7 +739,7 @@ $\beta_{\text{clin}}$ & \textbf{3,5082} & $+0{,}1$ sur $P_{\text{clin}}$ multipl
 $\beta_0$ (Intercept) & \textbf{$-$2,9053} & Oriente vers \texttt{NON URGENT} lorsque les deux scores sont faibles \\
 Rapport $\beta_{\text{clin}} / \beta_{\text{img}}$ & \textbf{1,28} & Contribution équilibrée des deux filières grâce aux 4 quadrants \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Paramètres de la régression logistique L2 (\texttt{agent\_decision/model\_lr.joblib}).}
 \label{tab:agent3-params}
 \end{table}
@@ -800,7 +752,8 @@ isolée à $0{,}70$ ($P_{\text{comp}} = 30{,}9\,\%$) ou un AVC isolé à $0{,}65
 sous-triés, alors qu'une atteinte mixte ($0{,}70 / 0{,}70$) hisse le consensus seul à $81{,}4\,\%$.
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
+\centering\footnotesize\arrayrulecolor{violet}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{lccccc}
 \toprule
 \rowcolor{lavande}\textbf{Scénario pivot} & \textbf{$P_{\text{img}} / P_{\text{clin}}$} & \textbf{$P_{\text{consensus}}$} & \textbf{$\text{align}(P_{\text{clin}})$} & \textbf{$P_{\text{final}}$} & \textbf{Décision} \\
@@ -810,7 +763,7 @@ Pneumonie isolée (\texttt{Q10}) & 0,70 / 0,05 & 30,9\,\% & 5,0\,\% & \textbf{70
 AVC au seuil OOF seul (\texttt{Q01}) & 0,05 / 0,65 & 38,0\,\% & 70,0\,\% & \textbf{70,0\,\%} & URGENT \\
 Atteinte mixte (\texttt{Q11}) & 0,70 / 0,70 & \textbf{81,4\,\%} & 74,3\,\% & \textbf{81,4\,\%} & URGENT \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Comportement analytique de l'Agent 3 sur les quatre quadrants pivots.}
 \label{tab:agent3-pivots}
 \end{table}
@@ -825,8 +778,9 @@ stratifié de 312 radios de \texttt{chest\_xray/test}, puis évalué sur les $1\
 d'Agent 2 croisés avec le \textbf{Split B} disjoint (312 autres radios).
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
-\begin{tabular}{lccp{7.5cm}}
+\centering\footnotesize\arrayrulecolor{violet}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccp{8.4cm}}
 \toprule
 \rowcolor{lavande}\textbf{Quadrant} & \textbf{Image / Clinique} & \textbf{Cible} & \textbf{Composition des jeux synthétiques (\texttt{seed=42})} \\
 \midrule
@@ -835,7 +789,7 @@ d'Agent 2 croisés avec le \textbf{Split B} disjoint (312 autres radios).
 \textbf{Q01} (AVC seul) & 0 / 1 & \textbf{1} & \textbf{Prévalence de test :} 3\,000 urgents sur 4\,000 (\textbf{75\,\%} par construction) \\
 \textbf{Q11} (Mixte) & 1 / 1 & \textbf{1} & \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Stratification en quatre quadrants équilibrés (\texttt{make\_balanced\_quadrant\_pairs}).}
 \label{tab:agent3-quadrants}
 \end{table}
@@ -855,24 +809,24 @@ $0{,}70$ sont tout de même interceptés en \texttt{À SURVEILLER} et seuls 105 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  cell/.style={rounded corners=3pt, text width=4.3cm, minimum height=2.0cm, align=center, inner sep=6pt, draw=white, line width=2pt, font=\small},
-  hdr/.style={font=\small\bfseries, color=aubergine, align=center},
-  rowhdr/.style={font=\small\bfseries, color=aubergine, align=right}]
-  \node[cell, fill=green!22] (a) {\textbf{\Large 641}\\[2pt]Vrais Négatifs (VN)\\[2pt]{\footnotesize Spécificité $= 64{,}1\,\%$}};
-  \node[cell, fill=orange!30, right=4pt of a] (b) {\textbf{\Large 359}\\[2pt]Faux Positifs (FP)\\[2pt]{\footnotesize Sur-triage}};
-  \node[cell, fill=red!25, below=4pt of a] (c) {\textbf{\Large 256}\\[2pt]Faux Négatifs (FN)\\[2pt]{\footnotesize dont 151 À surveiller}};
-  \node[cell, fill=violet, text=white, right=4pt of c] (d) {\textbf{\Large 2\,744}\\[2pt]Vrais Positifs (TP)\\[2pt]{\footnotesize Rappel $= 91{,}5\,\%$}};
-  \node[hdr, above=6pt of a] {Prédit $< 0{,}70$};
-  \node[hdr, above=6pt of b] {Prédit URGENT ($\ge 0{,}70$)};
-  \node[rowhdr, left=10pt of a] {Réel : Non urgent ($1\,000$)};
-  \node[rowhdr, left=10pt of c] {Réel : Urgent ($3\,000$)};
+  cell/.style={rounded corners=3pt, text width=4.3cm, minimum height=1.8cm, align=center, inner sep=5pt, draw=white, line width=2pt, font=\footnotesize},
+  hdr/.style={font=\footnotesize\bfseries, color=aubergine, align=center},
+  rowhdr/.style={font=\footnotesize\bfseries, color=aubergine, align=right}]
+  \node[cell, fill=green!22] (a) {\textbf{\large 641}\\[1pt]Vrais Négatifs (VN)\\[1pt]{\scriptsize Spécificité $= 64{,}1\,\%$}};
+  \node[cell, fill=orange!30, right=4pt of a] (b) {\textbf{\large 359}\\[1pt]Faux Positifs (FP)\\[1pt]{\scriptsize Sur-triage}};
+  \node[cell, fill=red!25, below=4pt of a] (c) {\textbf{\large 256}\\[1pt]Faux Négatifs (FN)\\[1pt]{\scriptsize dont 151 À surveiller}};
+  \node[cell, fill=violet, text=white, right=4pt of c] (d) {\textbf{\large 2\,744}\\[1pt]Vrais Positifs (TP)\\[1pt]{\scriptsize Rappel $= 91{,}5\,\%$}};
+  \node[hdr, above=5pt of a] {Prédit $< 0{,}70$};
+  \node[hdr, above=5pt of b] {Prédit URGENT ($\ge 0{,}70$)};
+  \node[rowhdr, left=8pt of a] {Réel : Non urgent ($1\,000$)};
+  \node[rowhdr, left=8pt of c] {Réel : Urgent ($3\,000$)};
 \end{tikzpicture}
 \caption{Matrice de confusion de la règle finale déployée ($P_{\text{final}} \ge 0{,}70$) sur 4\,000 paires.}
 \label{fig:agent3-cm}
 \end{figure}
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
+\centering\footnotesize\arrayrulecolor{violet}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
@@ -891,7 +845,8 @@ Urgents manqués (FN) / FP & 0 / 1\,000 & 972 / 205 & \textbf{256 / 359} & $-$71
 \end{table}
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
+\centering\footnotesize\arrayrulecolor{violet}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{lccc|c}
 \toprule
 \rowcolor{lavande}\textbf{Vérité terrain ($N = 4\,000$)} & \textbf{NON URGENT ($< 0{,}40$)} & \textbf{À SURVEILLER ($[0{,}40 ; 0{,}70[$)} & \textbf{URGENT ($\ge 0{,}70$)} & \textbf{Total} \\
@@ -899,19 +854,19 @@ Urgents manqués (FN) / FP & 0 / 1\,000 & 972 / 205 & \textbf{256 / 359} & $-$71
 Réel Non urgent (\texttt{Q00}) & 366 (36,6\,\%) & 275 (27,5\,\%) & 359 (35,9\,\%) & 1\,000 \\
 Réel Urgent (\texttt{Q10+Q01+Q11}) & 105 (3,5\,\%) & 151 (5,0\,\%) & \textbf{2\,744 (91,5\,\%)} & 3\,000 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Matrice de décision à trois niveaux de l'Agent 3 déployé sur les 4\,000 paires de test.}
 \label{tab:agent3-3tiers}
 \end{table}
 
-La décomposition par quadrant (tableau~\ref{tab:agent3-by-quad}) met en évidence la dynamique des deux
+La décomposition par quadrant (tableau~\ref{tab:agent3-by-quad}) révèle la dynamique des deux
 filières : \texttt{Q10} atteint \textbf{98,2\,\%} et \texttt{Q11} \textbf{99,6\,\%}, tandis que
 \texttt{Q01} atteint \textbf{76,6\,\%} (reflétant la borne informationnelle du dataset AVC).
 Symétriquement, $298$ des $359$ faux positifs de \texttt{Q00} (dont 171 déclenchés exclusivement par
 le CNN) proviennent des faux positifs radiologiques transmis par l'opérateur $\max$.
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
+\centering\footnotesize\arrayrulecolor{violet}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lccccc}
 \toprule
@@ -933,7 +888,7 @@ Le tableau~\ref{tab:agent3-wilson-bayes} résume les intervalles de Wilson et l'
 prévalence réelle sur les valeurs prédictives de la règle finale.
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
+\centering\footnotesize\arrayrulecolor{violet}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lcc|ccc}
 \toprule
@@ -964,7 +919,6 @@ VPN (641/897) & 71,5\,\% & 68,4\,\% -- 74,3\,\% & 10\,\% & 22,1\,\% & 98,5\,\% \
 \end{itemize}
 \end{attention}
 
-\newpage
 % =====================================================================
 % SECTION 5 : DEMONSTRATION SUR 4 CAS CLINIQUES TYPES
 % =====================================================================
@@ -976,9 +930,9 @@ cliniques de référence combinant une radiographie et un dossier patient struct
 (tableau~\ref{tab:presets-live}).
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
+\centering\footnotesize\arrayrulecolor{violet}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{p{4.0cm}ccccc}
+\begin{tabular}{p{4.3cm}ccccc}
 \toprule
 \rowcolor{lavande}\textbf{Cas clinique type} & \textbf{Agent 1 ($P_{\text{img}}$)} & \textbf{Agent 2 ($P_{\text{clin}}$)} & \textbf{Logit ($P_{\text{comp}}$)} & \textbf{Score final ($P_{\text{final}}$)} & \textbf{Décision} \\
 \midrule
@@ -1015,9 +969,9 @@ bancs d'évaluation respectifs (non directement comparables entre eux car issus 
 prévalences distinctes).
 
 \begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
+\centering\footnotesize\arrayrulecolor{violet}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{p{3.0cm}p{2.9cm}p{3.4cm}cccc}
+\begin{tabular}{p{3.2cm}p{3.0cm}p{3.6cm}cccc}
 \toprule
 \rowcolor{lavande}\textbf{Agent} & \textbf{Modèle} & \textbf{Jeu d'évaluation} & \textbf{ROC-AUC} & \textbf{Rappel} & \textbf{Précision} & \textbf{Exactitude} \\
 \midrule
@@ -1066,38 +1020,5 @@ Trois axes de recherche permettraient de dépasser ces contraintes intrinsèques
   la prévalence réelle $\pi_{\text{SAU}}$ d'un service d'urgences cible dans le cadre d'une étude
   clinique prospective préalable à toute démarche réglementaire.
 \end{enumerate}
-
-% =====================================================================
-% ANNEXE UNIQUE : GLOSSAIRE
-% =====================================================================
-\newpage
-\appendix
-\section{Glossaire technique et clinique}
-
-Le tableau~\ref{tab:annexe-glossaire} rassemble les définitions des notions méthodologiques et
-médicales mobilisées dans ce rapport.
-
-\begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
-\begin{tabular}{p{4.3cm}p{10.2cm}}
-\toprule
-\rowcolor{lavande}\textbf{Terme} & \textbf{Définition dans le cadre du projet} \\
-\midrule
-\textbf{Transfer Learning / Fine-tuning} & Réutilisation de MobileNetV2 pré-entraîné sur ImageNet (tête à $10^{-3}$), puis réajustement des 30 dernières couches à faible pas ($10^{-5}$). \\
-\textbf{MissingIndicator} & Descripteur booléen explicite signalant l'absence de mesure d'IMC (\texttt{bmi = NaN}) avant l'imputation médiane. \\
-\textbf{Out-Of-Fold (OOF)} & Prédictions hors-échantillon générées par validation croisée 5-fold sur \texttt{train}, utilisées pour geler le seuil ($0{,}65$) et entraîner l'Agent 3 sans fuite. \\
-\textbf{Late stacking} & Entraînement d'un méta-modèle (Agent 3) uniquement sur les scores probabilistes produits par des agents de base déjà entraînés. \\
-\textbf{Quadrant / Logique OR} & Partitionnement des paires synthétiques (\texttt{Q00}, \texttt{Q10}, \texttt{Q01}, \texttt{Q11}) où $y = 1$ dès qu'au moins une modalité est pathologique. \\
-\textbf{Alignement (\texttt{align\_clinical\_risk})} & Transformation linéaire par morceaux projetant le seuil OOF clinique ($0{,}65$) sur le seuil \texttt{URGENT} du superviseur ($0{,}70$). \\
-\textbf{Domain shift} & Décalage statistique entre la cohorte radiologique pédiatrique (1--5 ans) et la cohorte clinique adulte. \\
-\textbf{AVC / Pneumonie} & Accident Vasculaire Cérébral (urgence vitale $< 4\text{h}30$) et infection aiguë des alvéoles pulmonaires visible par opacité radiologique. \\
-\textbf{Triage (MTS / ESI)} & Priorisation rapide aux urgences en trois paliers : \texttt{URGENT} ($< 15\text{ min}$), \texttt{À SURVEILLER} ($< 2\text{ h}$) et \texttt{NON URGENT}. \\
-\textbf{Rappel / Spécificité / VPP / VPN} & Rappel = part des malades détectés ; Spécificité = part des sains écartés ; VPP = alertes confirmées ; VPN = négatifs vrais. \\
-\textbf{ROC-AUC / PR-AUC / Brier} & Aires sous les courbes ROC et Précision--Rappel (ordonnancement), et erreur quadratique moyenne des scores prédits. \\
-\bottomrule
-\end{tabular}
-\caption{Glossaire synthétique des concepts d'IA, d'architecture multi-agent et de triage clinique.}
-\label{tab:annexe-glossaire}
-\end{table}
 
 \end{document}
