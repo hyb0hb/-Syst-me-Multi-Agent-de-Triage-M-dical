@@ -93,8 +93,8 @@ Les trois lignes ne sont pas comparables : jeux d'évaluation et prévalences di
 │   ├── schemas/            # Validation des schémas d'entrée/sortie Pydantic
 │   └── services/           # Logique métier (triage, modèles, historique)
 ├── docs/                   # Rapports académiques et figures vectorielles
-│   ├── rapport_agent2_complet.tex # Rapport autonome complet (prêt pour Overleaf)
-│   ├── rapport_agent2_snippet.tex # Section modulaire à insérer
+│   ├── rapport_final_medtriage_team1_gr4_finalV4 (1).tex # Rapport final LaTeX (version finale)
+│   ├── rapport_final_medtriage_group4_theme1.tex         # Rapport LaTeX (version précédente)
 │   └── figures/            # Graphiques haute résolution (matrice, compromis seuil)
 ├── static/                 # Interface Web interactive
 │   ├── index.html          # Dashboard médical responsive (sans hardcoding)
@@ -103,7 +103,8 @@ Les trois lignes ne sont pas comparables : jeux d'évaluation et prévalences di
 │   └── samples/            # Clichés radiologiques types (normal.jpg, pneumonia.jpg)
 ├── tests/                  # Banc de validation automatisé
 │   └── test_system.py      # 23 tests unitaires et d'intégration
-├── data/                   # Datasets Kaggle et historique des requêtes
+├── data/                   # Datasets Kaggle (non suivis dans Git — voir data/README.md)
+│   └── README.md           # Guide d'installation des datasets Kaggle
 ├── demo.py                 # Démonstrateur CLI autonome
 ├── server.py               # Script de lancement avec option --port
 ├── Dockerfile              # Image Docker (Python 3.13-slim)
@@ -116,7 +117,7 @@ Les trois lignes ne sont pas comparables : jeux d'évaluation et prévalences di
 ## 🚀 Installation & Démarrage
 
 ### 1. Prérequis
-- Python 3.10 à 3.13 installé.
+- **Python 3.13** recommandé (version testée : `3.13.6`, requise pour les versions épinglées dans `requirements.txt`), ou **Docker**.
 - Git.
 
 ### 2. Cloner et installer
@@ -134,7 +135,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-> **Note :** Les modèles entraînés (`.keras`, `.joblib`) et les radiographies d'exemples sont **déjà inclus dans le dépôt**. Aucun entraînement n'est requis pour exécuter le système.
+> **Note :** Les modèles entraînés (`.keras`, `.joblib`) et les radiographies d'exemples (`static/samples/`) sont **déjà inclus dans le dépôt**. Aucun entraînement ni téléchargement de dataset n'est requis pour lancer le serveur, les presets, l'upload d'images, `demo.py --sample` ou la suite de tests. Les datasets complets ne sont nécessaires que pour le mode aléatoire et le réentraînement (voir [data/README.md](data/README.md)).
 
 ---
 
@@ -151,7 +152,7 @@ python server.py --port 8001
 Accédez au tableau de bord : **http://127.0.0.1:8000** (ou 8001 avec `--port 8001`).
 
 - **Presets cliniques** : testez en 1 clic les 4 cas types (détresse respiratoire, AVC aigu, choc mixte, routine).
-- **Mode aléatoire** : pioche un patient réel depuis le dataset de test.
+- **Mode aléatoire** : pioche un patient réel depuis le dataset de test *(nécessite les datasets locaux décrits dans [data/README.md](data/README.md))*.
 - **Formulaire complet** : téléversez n'importe quelle radiographie thoracique (JPEG/PNG) et ajustez les constantes physiologiques.
 
 ### 2. Démonstrateur en Ligne de Commande (CLI)
@@ -163,7 +164,7 @@ python demo.py --sample pneumonia --age 54 --gender Male --glucose 98.4 --bmi 26
 # Cas 2 : Suspicion d'AVC avec cliché pulmonaire sain
 python demo.py --sample normal --age 72 --gender Female --hypertension 1 --heart-disease 1 --glucose 215.3 --bmi 34.8
 
-# Mode aléatoire sur le dataset de test
+# Mode aléatoire sur le dataset de test (nécessite les datasets locaux dans data/)
 python demo.py --random 3
 ```
 
@@ -204,7 +205,7 @@ docker run --rm -p 8000:8000 medtriage-ai
 
 ## 🔄 Réentraînement des Modèles (Reproductibilité)
 
-Tous les scripts sont 100 % reproductibles :
+Tous les scripts sont 100 % reproductibles *(nécessite les datasets Kaggle dans [data/README.md](data/README.md) pour `train_cnn.py` et `train_rf.py`)* :
 ```bash
 # 1. Réentraîner l'Agent 1 (CNN MobileNetV2)
 python agent_image/train_cnn.py
