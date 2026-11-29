@@ -1,12 +1,10 @@
 % =====================================================================
 % RAPPORT FINAL COMPLET --- Système Multi-Agent de Triage Médical (MedTriage AI)
 %
-% COMPILATION
-%  - Recommandé : XeLaTeX ou LuaLaTeX (Overleaf : Menu > Compilateur).
-%    Police Poppins : sur Overleaf, déposez dans le projet les fichiers
-%    Poppins-Regular.ttf, Poppins-Italic.ttf, Poppins-Bold.ttf et
-%    Poppins-BoldItalic.ttf (gratuits sur Google Fonts).
-%  - Compatible également avec pdfLaTeX (utilise automatiquement Helvetica).
+% COMPILATION (Overleaf)
+%  - Recommandé sur Overleaf gratuit (très rapide, ~3s) : pdfLaTeX (Helvetica).
+%  - Compatible également avec XeLaTeX ou LuaLaTeX (Poppins si déposé dans
+%    le projet, sinon Latin Modern Sans).
 % =====================================================================
 \documentclass[10pt,a4paper]{article}
 
@@ -17,6 +15,7 @@
   \usepackage[T1]{fontenc}
   \usepackage{helvet}
   \renewcommand{\familydefault}{\sfdefault}
+  \usepackage{microtype}
 \else
   \usepackage{fontspec}
   \IfFontExistsTF{Poppins}{%
@@ -32,7 +31,6 @@
   }%
 \fi
 \usepackage[french]{babel}
-\usepackage{microtype}
 
 % ----- Mise en page et couleurs --------------------------------------
 \usepackage[a4paper,margin=2.3cm]{geometry}
@@ -42,11 +40,9 @@
 \usepackage[table]{xcolor}
 \usepackage{titlesec}
 \usepackage{fancyhdr}
-\usepackage[most]{tcolorbox}
+\usepackage{tcolorbox}
 \usepackage{tikz}
 \usetikzlibrary{positioning, arrows.meta, calc, shapes.geometric}
-\usepackage{pgfplots}
-\pgfplotsset{compat=newest}
 \usepackage[hidelinks]{hyperref}
 
 \definecolor{aubergine}{HTML}{4A1C4F}
@@ -81,11 +77,11 @@
 % ----- Encadrés ------------------------------------------------------
 \newtcolorbox{aretenir}[1][À retenir]{colback=lavande, colframe=violet, arc=3pt,
   boxrule=0.8pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
-  title=#1, fonttitle=\bfseries, coltitle=white, colbacktitle=violet}
+  title={#1}, fonttitle=\bfseries, coltitle=white, colbacktitle=violet}
 
 \newtcolorbox{attention}[1][Point d'attention méthodologique]{colback=white, colframe=aubergine, arc=3pt,
   boxrule=0.9pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
-  title=#1, fonttitle=\bfseries, coltitle=white, colbacktitle=aubergine}
+  title={#1}, fonttitle=\bfseries, coltitle=white, colbacktitle=aubergine}
 
 \begin{document}
 
@@ -106,7 +102,7 @@
 
 \begin{tcolorbox}[colback=white, colframe=aubergine, arc=4pt, boxrule=1.8pt,
   width=\linewidth, left=8pt, right=8pt, top=10pt, bottom=10pt,
-  title=\large\textbf{Dépôt GitHub du Projet (Code source, Modèles \& Tests)},
+  title={\large\textbf{Dépôt GitHub du Projet (Code source, Modèles \& Tests)}},
   coltitle=white, colbacktitle=aubergine]
 \centering
 {\fontsize{10.5}{13}\selectfont\bfseries
@@ -759,30 +755,31 @@ pertinence des choix d'ingénierie :
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}
-\begin{axis}[
-  xbar, bar width=10pt, width=0.68\linewidth, height=6.4cm,
-  symbolic y coords={agehd, marno, child, agehta, miss, bmi, glucose, age},
-  yticklabels={
-    $\text{Âge} \times \text{cardiopathie}$,
-    \texttt{ever\_married\_No},
-    \texttt{work\_type\_children},
-    $\text{Âge} \times \text{hypertension}$,
-    \texttt{missingindicator\_bmi},
-    \texttt{bmi} (imputé),
-    \texttt{avg\_glucose\_level},
-    \texttt{age}
-  },
-  ytick=data, xmin=0, xmax=76,
-  xlabel={Importance relative dans les 700 arbres (\%)},
-  nodes near coords, nodes near coords style={font=\scriptsize},
-  axis line style={aubergine}, tick label style={font=\small}, label style={font=\small},
-  xmajorgrids, grid style={lilas!35}]
-  \addplot[fill=violet!85, draw=aubergine] coordinates {
-    (1.44,agehd) (1.94,marno) (2.60,child) (4.22,agehta)
-    (5.12,miss) (5.88,bmi) (7.17,glucose) (64.17,age)
-  };
-\end{axis}
+\begin{tikzpicture}[font=\small]
+  % Grille verticale (échelle : 1 % = 0.12 cm, xmax = 75 % -> 9.0 cm)
+  \foreach \x in {0, 20, 40, 60} {
+    \draw[lilas!45] (\x*0.12, 0.3) -- (\x*0.12, 5.1);
+    \node[font=\scriptsize, aubergine] at (\x*0.12, 0.05) {\x\,\%};
+  }
+  \draw[aubergine, thick] (0, 0.3) -- (0, 5.1);
+  \draw[aubergine, thick] (0, 0.3) -- (8.8, 0.3);
+  \node[font=\small] at (4.4, -0.45) {Importance relative dans les 700 arbres (\%)};
+
+  % Barres (de bas en haut : rang 8 -> rang 1)
+  \foreach \y/\val/\lbl in {
+    0.65/1.44/{$\text{Âge} \times \text{cardiopathie}$},
+    1.25/1.94/{\texttt{ever\_married\_No}},
+    1.85/2.60/{\texttt{work\_type\_children}},
+    2.45/4.22/{$\text{Âge} \times \text{hypertension}$},
+    3.05/5.12/{\texttt{missingindicator\_bmi}},
+    3.65/5.88/{\texttt{bmi} (imputé)},
+    4.25/7.17/{\texttt{avg\_glucose\_level}},
+    4.85/64.17/{\texttt{age}}
+  }{
+    \fill[violet!85, draw=aubergine] (0, \y-0.18) rectangle (\val*0.12, \y+0.18);
+    \node[anchor=east, font=\footnotesize] at (-0.15, \y) {\lbl};
+    \node[anchor=west, font=\scriptsize\bfseries, aubergine] at (\val*0.12+0.1, \y) {\val\,\%};
+  }
 \end{tikzpicture}
 \caption{Importance des 8 principales variables dans la forêt \texttt{model\_rf.joblib} : l'âge,
 la glycémie, l'IMC, l'indicateur de donnée manquante et l'interaction $\text{âge}\times\text{HTA}$
@@ -860,24 +857,34 @@ Seuil intermédiaire & 0,60 & 0,8459 & 21,2\,\% & 70,0\,\% & 0,326 & 130 \\
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}
-\begin{axis}[
-  width=0.90\linewidth, height=6.5cm,
-  xlabel={Rappel (\% des AVC détectés)}, ylabel={Précision (\% d'alertes confirmées)},
-  xmin=0, xmax=100, ymin=0, ymax=48,
-  grid=both, grid style={lilas!35}, axis line style={aubergine},
-  tick label style={font=\small}, label style={font=\small}]
-  \addplot[only marks, mark=*, mark size=3pt, color=violet!60] coordinates {(80,15.1)(66,21.0)(48,30.8)(18,39.1)(70,21.2)};
-  \addplot[only marks, mark=*, mark size=5pt, color=aubergine] coordinates {(62,24.0)};
-  \addplot[dashed, color=gray, domain=0:100] {4.87};
-  \node[font=\scriptsize, anchor=north] at (axis cs:80,14) {seuil 0,50};
-  \node[font=\scriptsize, anchor=north] at (axis cs:64,19.8) {poids 1:10};
-  \node[font=\scriptsize, anchor=south west] at (axis cs:71,22.2) {seuil 0,60};
-  \node[font=\scriptsize\bfseries, color=aubergine, anchor=east] at (axis cs:60,25) {seuil 0,65 (retenu)};
-  \node[font=\scriptsize, anchor=south west] at (axis cs:49,32) {poids 1:6};
-  \node[font=\scriptsize, anchor=south west] at (axis cs:19,40.3) {poids 1:4};
-  \node[font=\scriptsize, color=gray, anchor=south east] at (axis cs:99,5.5) {prédiction aléatoire (4,9\,\%)};
-\end{axis}
+\begin{tikzpicture}[font=\small]
+  % Échelle : x = rappel/10 (0..10 cm), y = précision/8 (0..6 cm pour 0..48%)
+  \foreach \x in {0, 20, 40, 60, 80, 100} {
+    \draw[lilas!40] (\x*0.1, 0) -- (\x*0.1, 5.8);
+    \node[font=\scriptsize] at (\x*0.1, -0.25) {\x};
+  }
+  \foreach \y in {0, 10, 20, 30, 40} {
+    \draw[lilas!40] (0, \y*0.12) -- (10.2, \y*0.12);
+    \node[font=\scriptsize, anchor=east] at (-0.1, \y*0.12) {\y};
+  }
+  \draw[aubergine, thick] (0,0) rectangle (10.2, 5.8);
+  \node[font=\small] at (5.1, -0.75) {Rappel (\% des AVC détectés)};
+  \node[font=\small, rotate=90] at (-0.85, 2.9) {Précision (\% d'alertes confirmées)};
+
+  % Ligne hasard (4.87 %)
+  \draw[dashed, gray, thick] (0, 4.87*0.12) -- (10.2, 4.87*0.12);
+  \node[font=\scriptsize, gray, anchor=south east] at (10.1, 4.87*0.12+0.04) {prédiction aléatoire (4,9\,\%)};
+
+  % Points autres configurations
+  \fill[violet!70] (8.0, 15.1*0.12) circle (3pt) node[anchor=north, font=\scriptsize, black] {seuil 0,50};
+  \fill[violet!70] (6.6, 21.0*0.12) circle (3pt) node[anchor=north east, font=\scriptsize, black] {poids 1:10};
+  \fill[violet!70] (7.0, 21.2*0.12) circle (3pt) node[anchor=south west, font=\scriptsize, black] {seuil 0,60};
+  \fill[violet!70] (4.8, 30.8*0.12) circle (3pt) node[anchor=south west, font=\scriptsize, black] {poids 1:6};
+  \fill[violet!70] (1.8, 39.1*0.12) circle (3pt) node[anchor=south west, font=\scriptsize, black] {poids 1:4};
+
+  % Point retenu
+  \fill[aubergine] (6.2, 24.0*0.12) circle (4.5pt);
+  \node[font=\scriptsize\bfseries, aubergine, anchor=east] at (6.05, 24.0*0.12+0.12) {seuil 0,65 (retenu)};
 \end{tikzpicture}
 \caption{Frontière empirique du compromis précision--rappel : toutes les variantes restent sur la même courbe ; le seuil $0{,}65$ préserve un rappel supérieur à $60\,\%$ tout en limitant les faux positifs à 98.}
 \label{fig:compromis}
@@ -980,20 +987,32 @@ Seuil intermédiaire & 0,68 & 40,0\,\% (20/50) & 26,3\,\% & 56 \\
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}
-\begin{axis}[
-  ybar, bar width=16pt, width=0.90\linewidth, height=5.8cm,
-  symbolic x coords={detectes, manques, fausses},
-  xticklabels={AVC détectés (TP), AVC manqués (FN), Fausses alertes (FP)}, xtick=data,
-  ymin=0, ymax=115, enlarge x limits=0.28,
-  nodes near coords, nodes near coords style={font=\scriptsize},
-  axis line style={aubergine}, tick label style={font=\small}, ylabel={Nombre de patients},
-  label style={font=\small}, ymajorgrids, grid style={lilas!35},
-  legend style={at={(0.5,-0.17)}, anchor=north, legend columns=-1, font=\small, draw=none}]
-  \addplot[fill=lilas, draw=violet!70] coordinates {(detectes,20) (manques,30) (fausses,56)};
-  \addplot[fill=aubergine, draw=aubergine] coordinates {(detectes,31) (manques,19) (fausses,98)};
-  \legend{Seuil intermédiaire (0,68), Seuil calibré OOF (0,65)}
-\end{axis}
+\begin{tikzpicture}[font=\small]
+  % Échelle : y = n / 25 (0..115 -> 0..4.6 cm)
+  \foreach \y in {0, 25, 50, 75, 100} {
+    \draw[lilas!45] (0, \y*0.04) -- (9.6, \y*0.04);
+    \node[font=\scriptsize, anchor=east] at (-0.1, \y*0.04) {\y};
+  }
+  \draw[aubergine, thick] (0,0) -- (9.6,0);
+  \draw[aubergine, thick] (0,0) -- (0,4.5);
+  \node[font=\small, rotate=90] at (-0.85, 2.25) {Nombre de patients};
+
+  \foreach \x/\vA/\vB/\lbl in {
+    1.8/20/31/{AVC détectés (TP)},
+    4.8/30/19/{AVC manqués (FN)},
+    7.8/56/98/{Fausses alertes (FP)}
+  }{
+    \fill[lilas, draw=violet!80] (\x-0.65, 0) rectangle (\x-0.05, \vA*0.04);
+    \node[above=1pt, font=\scriptsize] at (\x-0.35, \vA*0.04) {\vA};
+    \fill[aubergine, draw=aubergine] (\x+0.05, 0) rectangle (\x+0.65, \vB*0.04);
+    \node[above=1pt, font=\scriptsize\bfseries, aubergine] at (\x+0.35, \vB*0.04) {\vB};
+    \node[below=4pt, font=\small] at (\x, 0) {\lbl};
+  }
+  % Légende
+  \fill[lilas, draw=violet!80] (1.6, -1.05) rectangle (2.0, -0.85);
+  \node[anchor=west, font=\small] at (2.1, -0.95) {Seuil intermédiaire (0,68)};
+  \fill[aubergine] (5.8, -1.05) rectangle (6.2, -0.85);
+  \node[anchor=west, font=\small] at (6.3, -0.95) {Seuil calibré OOF (0,65)};
 \end{tikzpicture}
 \caption{Comparaison des effectifs d'orientation avant et après ajustement du seuil décisionnel sur le jeu de test.}
 \label{fig:avantapres}
@@ -1313,20 +1332,34 @@ Urgents manqués / Fausses alertes & 0 / 1\,000 & 972 / 205 & \textbf{256 / 359}
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}
-\begin{axis}[
-  ybar, bar width=15pt, width=0.90\linewidth, height=5.8cm,
-  symbolic x coords={acc, rec, spec, f1, bal},
-  xticklabels={Accuracy, Rappel urgent, Spécificité, Score F1, Balanced Acc.}, xtick=data,
-  ymin=0, ymax=105, enlarge x limits=0.18,
-  nodes near coords, nodes near coords style={font=\scriptsize},
-  axis line style={aubergine}, tick label style={font=\small}, ylabel={Pourcentage (\%)},
-  label style={font=\small}, ymajorgrids, grid style={lilas!35},
-  legend style={at={(0.5,-0.17)}, anchor=north, legend columns=-1, font=\small, draw=none}]
-  \addplot[fill=lilas, draw=violet!70] coordinates {(acc,70.6) (rec,67.6) (spec,79.5) (f1,77.5) (bal,73.6)};
-  \addplot[fill=aubergine, draw=aubergine] coordinates {(acc,84.6) (rec,91.5) (spec,64.1) (f1,89.9) (bal,77.8)};
-  \legend{Consensus seul (0,50), Règle finale déployée (0,70)}
-\end{axis}
+\begin{tikzpicture}[font=\small]
+  % Échelle : y = pct * 0.045 (0..100 % -> 0..4.5 cm)
+  \foreach \y in {0, 20, 40, 60, 80, 100} {
+    \draw[lilas!45] (0, \y*0.045) -- (12.6, \y*0.045);
+    \node[font=\scriptsize, anchor=east] at (-0.1, \y*0.045) {\y};
+  }
+  \draw[aubergine, thick] (0,0) -- (12.6,0);
+  \draw[aubergine, thick] (0,0) -- (0,4.65);
+  \node[font=\small, rotate=90] at (-0.9, 2.3) {Pourcentage (\%)};
+
+  \foreach \x/\vA/\vB/\lbl in {
+    1.3/70.6/84.6/{Accuracy},
+    3.8/67.6/91.5/{Rappel urgent},
+    6.3/79.5/64.1/{Spécificité},
+    8.8/77.5/89.9/{Score $F_1$},
+    11.3/73.6/77.8/{Balanced Acc.}
+  }{
+    \fill[lilas, draw=violet!80] (\x-0.58, 0) rectangle (\x-0.04, \vA*0.045);
+    \node[above=1pt, font=\scriptsize] at (\x-0.31, \vA*0.045) {\vA};
+    \fill[aubergine, draw=aubergine] (\x+0.04, 0) rectangle (\x+0.58, \vB*0.045);
+    \node[above=1pt, font=\scriptsize\bfseries, aubergine] at (\x+0.31, \vB*0.045) {\vB};
+    \node[below=4pt, font=\footnotesize] at (\x, 0) {\lbl};
+  }
+  % Légende
+  \fill[lilas, draw=violet!80] (2.4, -1.05) rectangle (2.8, -0.85);
+  \node[anchor=west, font=\small] at (2.9, -0.95) {Consensus seul (0,50)};
+  \fill[aubergine] (6.8, -1.05) rectangle (7.2, -0.85);
+  \node[anchor=west, font=\small] at (7.3, -0.95) {Règle finale déployée (0,70)};
 \end{tikzpicture}
 \caption{Comparaison visuelle des métriques entre le consensus brut et la règle finale déployée.}
 \label{fig:agent3-comp}
