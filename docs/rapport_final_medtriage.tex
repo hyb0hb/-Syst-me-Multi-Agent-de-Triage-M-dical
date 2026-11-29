@@ -29,7 +29,7 @@
 \usepackage[french]{babel}
 
 % ----- Mise en page et couleurs --------------------------------------
-\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage[a4paper,margin=2.2cm]{geometry}
 \usepackage{amsmath, amsfonts, amssymb}
 \usepackage{booktabs}
 \usepackage{array}
@@ -48,9 +48,9 @@
 
 \hypersetup{colorlinks=true, linkcolor=violet, citecolor=violet, urlcolor=violet}
 
-\linespread{1.15}
+\linespread{1.12}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{0.55em}
+\setlength{\parskip}{0.48em}
 \setlength{\emergencystretch}{2em}
 \renewcommand{\arraystretch}{1.25}
 
@@ -111,8 +111,8 @@
 {\small Système multi-agent de triage hospitalier automatisé combinant vision par ordinateur
 (\textbf{CNN MobileNetV2} avec Transfer Learning sur radiographies thoraciques),
 analyse du risque clinique tabulaire (\textbf{Random Forest} régularisé, 700 estimateurs)
-et consensus décisionnel (\textbf{Régression Logistique} Out-Of-Fold).
-Pipeline complet exposé via une \textbf{API REST FastAPI}, validé par 23 tests unitaires automatisés.}
+et consensus décisionnel (\textbf{Régression Logistique} Out-Of-Fold avec règle de sécurité clinique).
+Pipeline complet validé expérimentalement sur quatre profils cliniques de référence.}
 \end{tcolorbox}
 
 \vfill
@@ -135,9 +135,6 @@ Pipeline complet exposé via une \textbf{API REST FastAPI}, validé par 23 tests
 % =====================================================================
 \tableofcontents
 \newpage
-\listoffigures
-\listoftables
-\newpage
 
 % =====================================================================
 % SECTION 1 : INTRODUCTION GENERALE
@@ -145,8 +142,7 @@ Pipeline complet exposé via une \textbf{API REST FastAPI}, validé par 23 tests
 \section{Introduction générale et vision multi-agent}
 
 \begin{aretenir}[Dépôt GitHub du projet]
-L'ensemble des scripts d'entraînement reproductibles, des poids sérialisés, du serveur Web FastAPI,
-de l'outil en ligne de commande et de la suite de 23 tests automatisés est accessible à l'adresse :\\[0.15cm]
+L'ensemble des scripts d'entraînement reproductibles, des poids sérialisés et des outils de démonstration du projet est accessible à l'adresse :\\[0.15cm]
 {\small\bfseries\href{https://github.com/hyb0hb/-Syst-me-Multi-Agent-de-Triage-M-dical/tree/main}{\color{aubergine}https://github.com/hyb0hb/-Syst-me-Multi-Agent-de-Triage-M-dical/tree/main}}
 \end{aretenir}
 
@@ -204,7 +200,7 @@ Cette décomposition offre quatre avantages majeurs en génie logiciel et en sci
   pour les interactions non linéaires sur tableaux hétérogènes, régression logistique interprétable
   pour la combinaison de deux scores).
   \item \textbf{Asynchronisme et parallélisme :} les Agents 1 et 2 sont totalement indépendants et
-  peuvent exécuter leurs inférences sur des threads séparés dans le backend asynchrone FastAPI.
+  peuvent exécuter leurs inférences en parallèle avant la fusion par l'Agent 3.
   \item \textbf{Explicabilité modulaire :} face à une décision \texttt{URGENT}, il est immédiatement
   possible de savoir si l'alerte provient de la filière pulmonaire ($P_{\text{img}}$), de la filière
   neuro-vasculaire ($P_{\text{clin}}$) ou de l'accumulation des deux signaux ($P_{\text{consensus}}$).
@@ -524,11 +520,11 @@ positifs ($\text{VPP} = 12{,}9\,\%$).
 
 Sur les deux clichés d'exemple du dépôt (\texttt{static/samples/}), l'Agent 1 délivre des probabilités
 très tranchées. Fait technique notable, le redimensionnement d'image diffère légèrement entre
-TensorFlow (\texttt{demo.py}) et PIL (\texttt{backend/services/triage\_service.py}), ce qui induit un
+l'interpolation par défaut de TensorFlow (\texttt{demo.py}) et celle de PIL dans le module d'inférence, ce qui induit un
 léger écart numérique sur les cas limites :
 \begin{itemize}
-  \item \texttt{pneumonia.jpg} (Cas 1) : \textbf{98,4\,\%} via \texttt{demo.py} (TF) et \textbf{98,9\,\%} via l'API FastAPI (PIL).
-  \item \texttt{normal.jpg} (Cas 2) : \textbf{0,3\,\%} via \texttt{demo.py} (TF) et \textbf{3,7\,\%} via l'API FastAPI (PIL).
+  \item \texttt{pneumonia.jpg} (Cas 1) : \textbf{98,4\,\%} (redimensionnement TensorFlow) et \textbf{98,9\,\%} (redimensionnement PIL).
+  \item \texttt{normal.jpg} (Cas 2) : \textbf{0,3\,\%} (redimensionnement TensorFlow) et \textbf{3,7\,\%} (redimensionnement PIL).
 \end{itemize}
 
 \paragraph{Répercussion sur le consensus de l'Agent 3 :}
@@ -574,7 +570,7 @@ synthétiques disjointes, 1\,000 par quadrant, ROC-AUC $= 0{,}877$) :
   \item \textbf{Limites d'ingénierie :} la PR-AUC ($0{,}974$) n'est pas sauvegardée dans
   \texttt{agent\_image/metrics.json} (uniquement ROC-AUC et rapport de classification) et
   \texttt{preds\_test.csv} n'est pas suivi dans Git ; de plus, les prétraitements de redimensionnement
-  (\texttt{tf.keras.utils.load\_img} dans \texttt{demo.py} vs \texttt{PIL.Image.resize} dans l'API)
+  (\texttt{tf.keras.utils.load\_img} dans \texttt{demo.py} vs \texttt{PIL.Image.resize} dans le module d'inférence)
   mériteraient d'être unifiés.
 \end{itemize}
 
@@ -1046,7 +1042,7 @@ Les métriques de calibration calculées sur le jeu de test par \texttt{train\_r
 dans \texttt{agent\_clinique/metrics.json}) donnent un \textbf{Brier score de 0,1417}, une
 \textbf{pente de calibration de 0,8636} et une \textbf{ordonnée à l'origine de $-$2,4833}. Cette forte
 ordonnée négative traduit le décalage introduit par \texttt{class\_weight="balanced\_subsample"} : une
-probabilité affichée de \og 54\,\% \fg{} dans l'interface Web ne signifie pas $54\,\%$ de risque actuariel
+probabilité affichée de \og 54\,\% \fg{} par le modèle ne signifie pas $54\,\%$ de risque actuariel
 réel, mais constitue un score ordinal à interpréter vis-à-vis du seuil $0{,}65$.
 
 \subsection{Justification, limites et perspectives de l'Agent 2}
@@ -1123,7 +1119,7 @@ la fonction sigmoïde $\sigma$ :
   z = 2{,}7488 \times P_{\text{img}} + 3{,}5082 \times P_{\text{clin}} - 2{,}9053,
   \qquad P_{\text{consensus}} = \sigma(z) = \frac{1}{1 + e^{-z}}
 \end{equation}
-Dans l'application Web et \texttt{agent\_decision/metrics.json}, cette formule est exposée arrondie à
+Dans le rapport de métriques \texttt{agent\_decision/metrics.json}, cette formule est exposée arrondie à
 deux décimales : $z = (2{,}75 \times P_{\text{img}}) + (3{,}51 \times P_{\text{clin}}) - 2{,}91$.
 Le tableau~\ref{tab:agent3-params} détaille l'interprétation exacte de chaque paramètre appris.
 
@@ -1432,100 +1428,21 @@ L'incertitude réelle est donc nettement plus élevée et nécessiterait un boot
 \end{itemize}
 
 % =====================================================================
-% SECTION 5 : ARCHITECTURE LOGICIELLE, API REST & VALIDATION
+% SECTION 5 : DEMONSTRATION SUR 4 CAS CLINIQUES TYPES
 % =====================================================================
-\newpage
-\section{Architecture logicielle, API REST et validation du système}
+\section{Démonstration du système multi-agent sur quatre cas cliniques types}
 
-Au-delà de l'entraînement des trois modèles d'IA, le projet livre une architecture logicielle complète,
-modulaire et testée, permettant une utilisation aussi bien via une interface Web hospitalière que par
-API REST ou ligne de commande.
-
-\subsection{Organisation modulaire du dépôt}
-
-Le code source est structuré en modules découplés (figure~\ref{fig:archi-app}) :
-\begin{itemize}
-  \item \textbf{Couche Modèles (\texttt{agent\_image/}, \texttt{agent\_clinique/}, \texttt{agent\_decision/}) :}
-  chaque agent dispose de son script d'entraînement reproductible (\texttt{train\_cnn.py}, \texttt{train\_rf.py},
-  \texttt{train\_decision.py}), de son fichier binaire sérialisé (\texttt{model\_cnn.keras} 20,9\,Mo,
-  \texttt{model\_rf.joblib} 2,3\,Mo, \texttt{model\_lr.joblib} 879\,octets) et de ses métriques certifiées (\texttt{metrics.json}).
-  \item \textbf{Couche Serveur (\texttt{server.py} et \texttt{backend/}) :} application FastAPI asynchrone
-  (v2.0.0 dans \texttt{backend/main.py}, exposant OpenAPI sur \texttt{/docs} et ReDoc sur \texttt{/redoc}),
-  configurable via \texttt{python server.py --port 8001} (port 8000 par défaut).
-  \item \textbf{Couche Services (\texttt{backend/services/}) :}
-  \begin{itemize}
-    \item \texttt{model\_service.py} : chargement paresseux en RAM, rechargement automatique par horodatage
-    (\texttt{mtime}), préchauffage (\emph{warmup}) au démarrage via le gestionnaire \texttt{lifespan} et
-    calcul dynamique du résumé des métriques pour l'UI ;
-    \item \texttt{validation\_service.py} : filtrage physiologique strict (âge $\in [0 ; 125]$, glycémie
-    $\in [20 ; 800]\text{\,mg/dL}$, IMC $\in [8 ; 100]\text{\,kg/m}^2$ ou absent, énumérations strictes)
-    levant une erreur HTTP 422 explicite en cas de valeur aberrante ;
-    \item \texttt{triage\_service.py} : exécution parallèle/asynchrone des Agents 1 et 2 via
-    \texttt{asyncio.to\_thread}, orchestration de l'Agent 3 (\texttt{align\_clinical\_risk} + $\max$) et
-    génération de la conduite à tenir médicale ;
-    \item \texttt{history\_service.py} : journalisation \emph{thread-safe} (verrou \texttt{threading.Lock})
-    et pseudonymisée (tranches d'âge par décennies) des 100 dernières évaluations en file FIFO dans
-    \texttt{data/historique\_triages.json}.
-  \end{itemize}
-  \item \textbf{Interface Web et CLI (\texttt{static/} et \texttt{demo.py}) :} tableau de bord interactif
-  (\texttt{index.html}, \texttt{style.css}, \texttt{app.js}) synchronisé dynamiquement sans aucune métrique
-  codée en dur, accompagné du démonstrateur autonome \texttt{demo.py} (mode manuel, \texttt{--random N}
-  et filtre \texttt{--quadrant}).
-\end{itemize}
-
-\begin{figure}[htbp]
-\centering
-\resizebox{\linewidth}{!}{%
-\begin{tikzpicture}[>=Stealth, font=\small,
-  blk/.style={rounded corners=4pt, draw=violet, fill=lavande, text width=3.1cm, minimum height=1.35cm, align=center},
-  srv/.style={blk, fill=aubergine, draw=aubergine, text=white}]
-  \node[blk] (ui) {Interface Web\\(\texttt{static/})\\ou CLI (\texttt{demo.py})};
-  \node[blk, right=0.7cm of ui] (api) {Routeurs FastAPI\\(\texttt{/api/triage}, \texttt{/presets},\\ \texttt{/metrics}, \texttt{/random-case})};
-  \node[srv, right=0.7cm of api] (orch) {Orchestrateur\\(\texttt{triage\_service.py})\\+ \texttt{validation\_service}};
-  \node[blk, right=0.7cm of orch, yshift=0.9cm] (m12) {Agents 1 \& 2\\(\texttt{model\_service.py}\\RAM + threads)};
-  \node[blk, right=0.7cm of orch, yshift=-0.9cm] (hist) {Historique FIFO\\(\texttt{history\_service.py}\\JSON pseudonymisé)};
-  \draw[->, thick, violet] (ui)--(api);
-  \draw[->, thick, violet] (api)--(orch);
-  \draw[->, thick, aubergine] (orch.east) -- (m12.west);
-  \draw[->, thick, violet] (orch.east) -- (hist.west);
-\end{tikzpicture}}
-\caption{Architecture applicative modulaire du backend FastAPI et du démonstrateur CLI.}
-\label{fig:archi-app}
-\end{figure}
-
-\subsection{Endpoints de l'API REST}
-
-\begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
-\begin{tabular}{llp{9.2cm}}
-\toprule
-\rowcolor{lavande}\textbf{Méthode} & \textbf{Endpoint} & \textbf{Fonctionnalité implémentée} \\
-\midrule
-\texttt{POST} & \texttt{/api/triage} & Inférence complète des 3 agents (formulaire multipart avec fichier image JPEG/PNG $\le 15$\,Mo ou échantillon + paramètres cliniques validés) \\
-\texttt{GET} & \texttt{/api/presets} & Retourne les 4 cas cliniques types définis dans \texttt{backend/config.py} \\
-\texttt{GET} & \texttt{/api/random-case} & Tire un dossier et une radio exclusivement dans les splits de \textbf{test} (\texttt{X\_test = 1\,022}, \texttt{chest\_xray/test = 624}) sans fuite, avec options \texttt{quadrant} et \texttt{seed} \\
-\texttt{GET} & \texttt{/api/dataset-image} & Sert de façon sécurisée (protection \emph{path traversal}) un cliché de \texttt{data/chest\_xray/} \\
-\texttt{GET} & \texttt{/api/metrics} & Retourne les métriques dynamiques lues depuis les 3 fichiers \texttt{metrics.json} et la formule exacte \\
-\texttt{GET} & \texttt{/api/history} & Retourne les évaluations récentes pseudonymisées (et \texttt{DELETE} pour purge) \\
-\texttt{GET} & \texttt{/api/health} & Vérification de disponibilité (\texttt{status: "online"}) \\
-\bottomrule
-\end{tabular}
-\caption{Inventaire des 7 endpoints REST exposés par le backend FastAPI.}
-\label{tab:api-endpoints}
-\end{table}
-
-\subsection{Validation de bout en bout sur les 4 cas cliniques types (Presets)}
-
-Pour illustrer le comportement conjoint des trois agents en production, le tableau~\ref{tab:presets-live}
-rapporte les scores exacts mesurés via l'endpoint \texttt{POST /api/triage} sur les 4 cas préconfigurés
-du système (\texttt{backend/config.py}).
+Pour illustrer le comportement conjoint des trois agents sur des profils réalistes, le système complet est
+évalué de bout en bout sur quatre scénarios cliniques de référence combinant une radiographie thoracique et
+un dossier patient structuré (tableau~\ref{tab:presets-live}). Ces quatre scénarios ont été exécutés avec
+les modèles entraînés du dépôt (prétraitement PIL et chaîne d'inférence complète des Agents 1, 2 et 3).
 
 \begin{table}[htbp]
 \centering\small\arrayrulecolor{violet}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{p{3.6cm}ccccc}
 \toprule
-\rowcolor{lavande}\textbf{Cas type (\texttt{PRESETS})} & \textbf{Agent 1 ($P_{\text{img}}$)} & \textbf{Agent 2 ($P_{\text{clin}}$)} & \textbf{Logit ($P_{\text{comp}}$)} & \textbf{Score final ($P_{\text{final}}$)} & \textbf{Décision} \\
+\rowcolor{lavande}\textbf{Cas clinique type} & \textbf{Agent 1 ($P_{\text{img}}$)} & \textbf{Agent 2 ($P_{\text{clin}}$)} & \textbf{Logit ($P_{\text{comp}}$)} & \textbf{Score final ($P_{\text{final}}$)} & \textbf{Décision} \\
 \midrule
 \textbf{Cas 1 : Pneumonie aiguë} (54 ans, \texttt{pneumonia.jpg}) & \textbf{98,9\,\%} & 46,4\,\% (Modéré) & 80,8\,\% & \textbf{98,9\,\%} & \textbf{URGENT} \\
 \textbf{Cas 2 : Suspicion d'AVC} (72 ans, HTA, cœur, \texttt{normal.jpg}) & 3,7\,\% & \textbf{72,3\,\%} (Élevé) & \textcolor{aubergine}{\textbf{43,4\,\%}} & \textbf{76,3\,\%} (align.) & \textbf{URGENT} \\
@@ -1533,34 +1450,30 @@ du système (\texttt{backend/config.py}).
 \textbf{Cas 4 : Routine} (28 ans, sain, \texttt{normal.jpg}) & 3,7\,\% & 0,6\,\% (Faible) & 5,8\,\% & \textbf{5,8\,\%} & \textbf{NON URGENT} \\
 \bottomrule
 \end{tabular}}
-\caption{Résultats réels mesurés via \texttt{/api/triage} sur les 4 cas types : le Cas 2 démontre concrètement l'utilité de l'alignement clinique (sans lui, le logit à 43,4\,\% aurait rétrogradé l'AVC en simple surveillance).}
+\caption{Scores exacts produits par la chaîne complète des Agents 1, 2 et 3 sur les 4 cas cliniques de référence : le Cas 2 illustre concrètement le rôle vital de l'alignement clinique.}
 \label{tab:presets-live}
 \end{table}
 
-\subsection{Banc de tests automatisés (\texttt{tests/test\_system.py} : 23/23 tests passants)}
-
-Une suite de validation automatisée basée sur \texttt{unittest} vérifie 23 invariants logiciels et
-mathématiques critiques à chaque évolution du projet :
+L'analyse de ces quatre profils valide expérimentalement la logique décisionnelle retenue :
 \begin{itemize}
-  \item \textbf{Cohérence décisionnelle de l'Agent 3 (\texttt{TestAgentDecision} \& \texttt{TestAgent3ThresholdAlignmentAndExperiment}) :}
-  vérifie que les coefficients image ($2{,}7488$) et clinique ($3{,}5082$) sont positifs et équilibrés
-  (ratio $< 2{,}5$), l'ordonnancement strict des 4 quadrants, la monotonie, l'absence de sous-triage
-  entre $0{,}65$ et $0{,}69$, et la \textbf{parité exacte à $10^{-6}$ près} entre le backend Web et \texttt{demo.py}.
-  \item \textbf{Validation des entrées cliniques (\texttt{TestClinicalInputValidation} \& \texttt{TestDemoCLIValidation}) :}
-  vérifie le rejet strict (HTTP 422 / \texttt{ValueError}) des âges négatifs, glycémies aberrantes, IMC
-  impossibles, catégories injectées ou images manquantes.
-  \item \textbf{Étanchéité d'Agent 2 (\texttt{test\_agent2\_stateless\_row\_invariance\_and\_missing\_bmi}) :}
-  prouve que la prédiction d'un patient seul est strictement identique à celle au sein d'un lot
-  (aucune dépendance au batch) et que \texttt{bmi = NaN} active bien \texttt{missingindicator\_bmi}.
-  \item \textbf{Intégrité API et bout-en-bout (\texttt{TestPresetsAndMetricsIntegrity} \& \texttt{TestFastAPIRestAPI}) :}
-  teste avec \texttt{FastAPI TestClient} les endpoints \texttt{/api/metrics}, \texttt{/api/presets},
-  \texttt{/api/history}, \texttt{/api/triage} sur les 4 presets complets et le chargement automatique des modèles.
+  \item \textbf{Cas 1 (Urgence respiratoire isolée) :} le patient présente un risque vasculaire tabulaire
+  modéré ($P_{\text{clin}} = 46{,}4\,\%$), mais l'Agent 1 détecte nettement une pneumonie ($98{,}9\,\%$).
+  Le consensus logistique dépasse déjà le seuil critique ($80{,}8\,\%$) et le score final retient
+  $98{,}9\,\%$ (\texttt{URGENT}).
+  \item \textbf{Cas 2 (Urgence neurologique isolée --- rôle décisif de l'alignement) :} avec une
+  radiographie thoracique normale ($3{,}7\,\%$) et un profil vasculaire critique ($72{,}3\,\% \ge 0{,}65$),
+  la régression logistique brute chute à $43{,}4\,\%$, ce qui aurait rétrogradé le patient en simple
+  surveillance. Grâce à \texttt{align\_clinical\_risk}, $P_{\text{clin}} = 0{,}723$ est projeté à
+  $0{,}763$ et déclenche immédiatement l'alerte \texttt{URGENT}.
+  \item \textbf{Cas 3 (Défaillance mixte) :} les deux filières convergent fortement ($98{,}9\,\%$ et
+  $79{,}8\,\%$), hissant le consensus logistique lui-même à $93{,}2\,\%$ et le score final à $98{,}9\,\%$.
+  \item \textbf{Cas 4 (Patient sain de routine) :} aucune voie n'émet d'alerte ($3{,}7\,\%$ et $0{,}6\,\%$),
+  le consensus vaut $5{,}8\,\%$ et le patient est orienté vers \texttt{NON URGENT}.
 \end{itemize}
 
 % =====================================================================
 % SECTION 6 : CONCLUSION GENERALE
 % =====================================================================
-\newpage
 \section{Conclusion générale et perspectives}
 
 \subsection{Synthèse des performances mesurées par agent}
@@ -1588,7 +1501,7 @@ elles portent sur des jeux de données, des effectifs et des prévalences diffé
 \subsection{Les grands enseignements informatiques et méthodologiques}
 
 Au-delà de la dimension médicale, ce projet met en évidence cinq principes fondamentaux du
-\emph{Machine Learning} et du génie logiciel :
+\emph{Machine Learning} et de la conception de systèmes multi-agents :
 \begin{enumerate}
   \item \textbf{Le réglage de seuil prime souvent sur la complexité du modèle :} pour l'Agent 2, le
   passage d'un rappel de $36\text{--}40\,\%$ à $62{,}0\,\%$ ne vient pas d'un algorithme plus complexe,
@@ -1603,7 +1516,7 @@ Au-delà de la dimension médicale, ce projet met en évidence cinq principes fo
   représente $5{,}12\,\%$ de l'importance totale du Random Forest (4\textsuperscript{e} variable).
   \item \textbf{L'hétérogénéité impose la modularité :} l'architecture multi-agent permet d'associer
   Transfer Learning visuel, forêt d'arbres tabulaire et régression linéaire interprétable au sein d'une
-  API temps réel testée par 23 invariants unitaires.
+  chaîne décisionnelle modulaire, reproductible et directement exploitable.
 \end{enumerate}
 
 \subsection{Limites transversales, cadre réglementaire et perspectives}
@@ -1629,8 +1542,8 @@ Cinq axes d'amélioration prioritaires permettraient de faire évoluer ce protot
   \item \textbf{Optimisation sous contrainte (Neyman--Pearson) :} choisir les seuils en maximisant la
   spécificité sous une contrainte minimale garantie de rappel clinique (ex. $\text{TPR} \ge 75\,\%$ ou $95\,\%$).
   \item \textbf{Explicabilité visuelle et tabulaire :} intégrer des cartes \textbf{Grad-CAM} sur les
-  poumons pour l'Agent 1 et des valeurs \textbf{SHAP} locales par patient pour l'Agent 2 directement
-  dans l'interface Web.
+  poumons pour l'Agent 1 et des valeurs \textbf{SHAP} locales par patient pour l'Agent 2 afin de
+  justifier chaque alerte clinique.
   \item \textbf{Traçabilité enrichie :} enregistrer directement la PR-AUC dans \texttt{agent\_image/metrics.json},
   exporter les métriques par quadrant dans \texttt{agent\_decision/metrics.json}, unifier PIL/TensorFlow et
   calculer des intervalles par bootstrap sur les observations sources.
@@ -1673,11 +1586,11 @@ Agent 3 --- Exemple calcul logit & Pneumonie seule $(0{,}70 ; 0{,}05)$ : $z = 2{
 \label{tab:annexe-calculs}
 \end{table}
 
-\section{Commandes de reproduction, exécution et tests}
+\section{Commandes de reproduction et de démonstration}
 
 Toutes les commandes suivantes s'exécutent à la racine du projet avec Python 3.10 à 3.13 et les
-dépendances de \texttt{requirements.txt}. Les modèles entraînés étant déjà fournis sur GitHub,
-l'application démarre immédiatement sans réentraînement préalable.
+dépendances de \texttt{requirements.txt}. Les modèles entraînés étant déjà fournis dans le dépôt,
+les scripts de démonstration et de réentraînement complet s'exécutent immédiatement.
 
 \begin{table}[htbp]
 \centering\small\arrayrulecolor{violet}
@@ -1685,16 +1598,14 @@ l'application démarre immédiatement sans réentraînement préalable.
 \toprule
 \rowcolor{lavande}\textbf{Action} & \textbf{Commande exacte dans le dépôt} \\
 \midrule
-Lancer le serveur Web + API & \texttt{python server.py} (port 8000) \quad ou \quad \texttt{python server.py --port 8001} \\
 Démonstrateur CLI (manuel) & \texttt{python demo.py --sample pneumonia --age 54 --gender Male --glucose 98.4 --bmi 26.2} \\
 Démonstrateur CLI (aléatoire test) & \texttt{python demo.py --random 3 --quadrant Q01 --seed 42} \\
-Suite de tests (23/23) & \texttt{python -m unittest discover -s tests -v} \\
 Réentraîner Agent 1 (CNN) & \texttt{python agent\_image/train\_cnn.py --data-dir data/chest\_xray} \\
 Réentraîner Agent 2 (RF) & \texttt{python agent\_clinique/train\_rf.py} \\
 Réentraîner Agent 3 (Logit OOF) & \texttt{python agent\_decision/train\_decision.py --samples-per-quadrant 2000 --seed 42} \\
 \bottomrule
 \end{tabular}
-\caption{Commandes d'exploitation, de test et de réentraînement reproductible des trois agents.}
+\caption{Commandes de démonstration et de réentraînement reproductible des trois agents.}
 \label{tab:annexe-cmd}
 \end{table}
 
@@ -1738,28 +1649,6 @@ Réentraîner Agent 3 (Logit OOF) & \texttt{python agent\_decision/train\_decisi
 \end{tabular}
 \caption{Glossaire médical et définitions des métriques statistiques d'évaluation.}
 \label{tab:annexe-glossaire-med}
-\end{table}
-
-\section{Questions probables du jury et réponses synthétiques}
-
-\begin{table}[htbp]
-\centering\small\arrayrulecolor{violet}
-\begin{tabular}{p{5.1cm}p{9.5cm}}
-\toprule
-\rowcolor{lavande}\textbf{Question du jury} & \textbf{Réponse argumentée et chiffrée sur l'état actuel du projet} \\
-\midrule
-Pourquoi une architecture à 3 agents plutôt qu'un seul modèle ? & Images ($224\times 224\times 3$) et données tabulaires (10 colonnes) sont incompatibles et ont des prévalences opposées ($74{,}3\,\%$ vs $4{,}87\,\%$). Le multi-agent permet parallélisme, modularité et audit explicable par filière. \\
-Pourquoi le Transfer Learning et pas de flip horizontal sur Agent 1 ? & Avec 5\,216 radios, un CNN appris de zéro surapprendrait. MobileNetV2 converge vite sur CPU. On interdit le retournement horizontal car le cœur est anatomiquement à gauche. \\
-D'où vient le gain de rappel de l'Agent 2 ($36\,\% \to 62\,\%$) ? & Exclusivement du choix rationnel du seuil OOF ($0{,}65$ au lieu de $0{,}70$) déterminé en validation croisée 5-fold sur le train seul, sans aucune fuite et sans changer la ROC-AUC ($0{,}851$). \\
-Pourquoi conserver \texttt{MissingIndicator} sur l'IMC ? & Dans un dossier d'urgence, l'absence de pesée reflète souvent un patient instable. Cette seule variable représente $5{,}12\,\%$ de l'importance du Random Forest (4\textsuperscript{e} rang). \\
-Pourquoi équilibrer l'Agent 3 en 4 quadrants et utiliser le $\max$ ? & Sans équilibrage, la pneumonie ($62{,}5\,\%$) écraserait l'AVC ($4{,}9\,\%$) ; on obtient un rapport de poids de $1{,}28$. Sans alignement ni $\max$, une pneumonie seule à $70\,\%$ ($30{,}9\,\%$ de consensus) ou un AVC à $65\,\%$ ($38{,}0\,\%$) seraient sous-triés. \\
-Pourquoi ne pas se fier à l'exactitude seule ? & Avec $4{,}9\,\%$ d'AVC, prédire \og sain \fg{} donne $95\,\%$ d'exactitude mais 0\,\% de rappel. Sur le banc de l'Agent 3 ($75\,\%$ d'urgents), \og tout urgent \fg{} donne $75\,\%$, mais notre règle atteint $84{,}6\,\%$ d'accuracy et $64{,}1\,\%$ de spécificité. \\
-Quelle est la principale limite clinique actuelle ? & Les deux jeux Kaggle concernent des patients distincts (enfants vs adultes, \texttt{cross\_patient\_paired = false}), les probabilités ne sont pas calibrées et la spécificité de $65\,\%$ de l'Agent 1 génère $171$ des $359$ faux urgents en \texttt{Q00}. \\
-Que feriez-vous en priorité pour passer en pré-clinique ? & Valider sur cohorte appariée adulte (MIMIC-IV + MIMIC-CXR), calibrer chaque agent (Platt/isotonique), grouper la validation par identifiant patient pour Agent 1 et ajouter Grad-CAM + SHAP. \\
-\bottomrule
-\end{tabular}
-\caption{Synthèse des questions clés de soutenance couvrant les Agents 1, 2, 3 et l'architecture globale.}
-\label{tab:annexe-jury}
 \end{table}
 
 \end{document}
